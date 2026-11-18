@@ -1,34 +1,51 @@
-# 🧟 BR-324: Dead End
+<div align="center">
 
-> **Sobreviva às hordas. Enfrente o chefe. Domine o coprocessador.**
->
-> Jogo de ação e sobrevivência em 2D desenvolvido para a **DE1-SoC**, integrando **C no ARM/Linux**, **driver Assembly ARM** e **coprocessador gráfico em FPGA**.
+# ☣️ BR-324: DEAD END
 
-**🎮 Plataforma:** DE1-SoC &nbsp;|&nbsp; **🖥️ Vídeo:** VGA, 320 × 240 &nbsp;|&nbsp; **⚙️ Projeto:** PBL03 — MI Sistemas Digitais
+**SOBREVIVA ÀS HORDAS · ENFRENTE O CHEFE · DOMINE O COPROCESSADOR**
+
+*Um jogo de sobrevivência 2D desenvolvido para a DE1-SoC, com ARM/Linux, driver Assembly e gráficos em FPGA.*
+
+<p>
+  <img alt="Projeto PBL03" src="https://img.shields.io/badge/PROJETO-PBL03-263238?style=for-the-badge&labelColor=111827" />
+  <img alt="Plataforma DE1 SoC" src="https://img.shields.io/badge/PLATAFORMA-DE1--SoC-334155?style=for-the-badge&labelColor=111827" />
+  <img alt="Linguagens C Assembly Verilog" src="https://img.shields.io/badge/ARSENAL-C%20%7C%20ARM%20Assembly%20%7C%20Verilog-b91c1c?style=for-the-badge&labelColor=111827" />
+</p>
+<p>
+  <img alt="Cinco waves" src="https://img.shields.io/badge/HORDAS-5%20WAVES-7f1d1d?style=flat-square&labelColor=202020" />
+  <img alt="Boss final" src="https://img.shields.io/badge/AMEA%C3%87A-BOSS%20FINAL-b45309?style=flat-square&labelColor=202020" />
+  <img alt="60 FPS informados" src="https://img.shields.io/badge/DESEMPENHO-60%20FPS-166534?style=flat-square&labelColor=202020" />
+  <img alt="VGA 320 por 240" src="https://img.shields.io/badge/V%C3%8DDEO-VGA%20320x240-0369a1?style=flat-square&labelColor=202020" />
+</p>
+
+**[☣️ O Surto](#-1-visão-geral-e-objetivo) · [🔫 Arsenal](#-3-organização-do-software-e-do-hardware) · [🎒 Instalação](#-101-tutorial-para-baixar-compilar-e-executar-o-jogo-na-de1-soc) · [🧪 Testes](#-22-evidências-reproduzíveis-dos-testes-de-fifo-e-timeout)**
+
+</div>
 
 ---
 
-### 🗺️ Guia de navegação
+> **📓 Diário de campo — PBL03 / MI Sistemas Digitais:** documentação técnica do desenvolvimento, das correções do driver, da modularização e dos testes do **BR-324: Dead End**. O tema visual não substitui as informações exigidas pelo documento avaliativo.
 
-| 🎯 Quero... | 📍 Onde encontrar |
+### 🗺️ Mapa de sobrevivência — guia do repositório
+
+| Missão | Seções |
 |---|---|
-| Entender a proposta e as mecânicas | Seções **1 a 9** |
-| **Baixar, transferir por SSH, compilar e jogar** | **Seções 10 e 10.1** |
-| Conhecer bugs, correções e comparações visuais | **Seções 12 e 13** |
-| Entender a modularização e a evolução do código | **Seções 16 e 17** |
-| Conferir os requisitos da avaliação | **Seções 19 e 20** |
-| Reproduzir os testbenches e ver os prints | **Seção 22** |
+| ☣️ Conhecer o jogo, a mecânica e as waves | **1–9** |
+| 🎒 Baixar, transferir por SSH, compilar e jogar | **10 e 10.1** |
+| 🛠️ Ver os bugs e as correções do driver | **12–13** |
+| 🧩 Entender a modularização | **16–17** |
+| 📋 Conferir os requisitos do PBL03 | **19–20** |
+| 🧪 Reproduzir os testbenches e ver os prints | **22** |
 
-> **📌 Nota de validação:** resultados de simulação, testes na placa e funcionalidades pendentes são identificados separadamente ao longo do documento. O modelo de timeout não executa o Assembly ARM real.
+> **⚠️ Situação dos testes:** os resultados em simulação, os relatos de testes na placa e as validações pendentes são diferenciados ao longo deste README. O teste de timeout simula o algoritmo, **não executa o Assembly ARM real**.
+
+**Hardware:** DE1-SoC (ARM/Linux + FPGA) · **Resolução:** 320 × 240 pixels · **Projeto:** Problema 3 (2026.2).
+
+**Versão funcional de referência:** GAME OVER com pontuação, incluindo `Quadros(ms)` no debug. A versão modularizada é uma refatoração inicial e requer validação integral na placa. A alteração opcional de textos amarelos **não** faz parte desta versão-base.
+
+**Acelerômetro:** informação mantida em seção separada, conforme esclarecimento do professor.
 
 ---
-
-**Plataforma:** DE1-SoC (processador ARM/Linux + lógica programável FPGA)  
-**Resolução do jogo:** 320 × 240 pixels  
-**Versão funcional de referência:** **GAME OVER com pontuação** (inclui `Quadros(ms)` no modo debug). **Organização do código documentada:** primeira refatoração modularizada, ainda pendente de validação completa na placa.  
-**Escopo:** evolução do Problema 2 para o Problema 3 e funcionalidades presentes na versão de entrega.
-
-> **Controle de versão:** a experiência posterior de recolorir os textos e números das pontuações em amarelo **não integra esta versão-base**. Não misturar o pacote opcional de cores com os arquivos oficiais sem registrar uma nova revisão.
 
 ## 🎮 1. Visão geral e objetivo
 
