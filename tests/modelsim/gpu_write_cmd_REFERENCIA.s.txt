@@ -1,0 +1,25 @@
+gpu_write_cmd:
+    ldr r1, =gpu_base_ptr
+    ldr r1, [r1]
+    cmp r1, #0
+    beq write_fail
+    
+    ldr r2, =POLL_TIMEOUT
+poll_busy:
+    ldr r3, [r1, #REG_STATUS_OFFSET]
+    tst r3, #1                  /* Bit 0 = FIFO Full (BUSY) */
+    beq fifo_ready
+    subs r2, r2, #1
+    bne poll_busy
+    b write_fail
+
+fifo_ready:
+    str r0, [r1, #REG_CMD_OFFSET]
+    dmb sy
+    mov r0, #0
+    bx lr
+
+write_fail:
+    mov r0, #-1
+    bx lr
+
