@@ -1,4 +1,27 @@
-# Jogo de sobrevivência contra hordas de zumbis — Coprocessador gráfico FPGA
+# 🧟 BR-324: Dead End
+
+> **Sobreviva às hordas. Enfrente o chefe. Domine o coprocessador.**
+>
+> Jogo de ação e sobrevivência em 2D desenvolvido para a **DE1-SoC**, integrando **C no ARM/Linux**, **driver Assembly ARM** e **coprocessador gráfico em FPGA**.
+
+**🎮 Plataforma:** DE1-SoC &nbsp;|&nbsp; **🖥️ Vídeo:** VGA, 320 × 240 &nbsp;|&nbsp; **⚙️ Projeto:** PBL03 — MI Sistemas Digitais
+
+---
+
+### 🗺️ Guia de navegação
+
+| 🎯 Quero... | 📍 Onde encontrar |
+|---|---|
+| Entender a proposta e as mecânicas | Seções **1 a 9** |
+| **Baixar, transferir por SSH, compilar e jogar** | **Seções 10 e 10.1** |
+| Conhecer bugs, correções e comparações visuais | **Seções 12 e 13** |
+| Entender a modularização e a evolução do código | **Seções 16 e 17** |
+| Conferir os requisitos da avaliação | **Seções 19 e 20** |
+| Reproduzir os testbenches e ver os prints | **Seção 22** |
+
+> **📌 Nota de validação:** resultados de simulação, testes na placa e funcionalidades pendentes são identificados separadamente ao longo do documento. O modelo de timeout não executa o Assembly ARM real.
+
+---
 
 **Plataforma:** DE1-SoC (processador ARM/Linux + lógica programável FPGA)  
 **Resolução do jogo:** 320 × 240 pixels  
@@ -7,13 +30,13 @@
 
 > **Controle de versão:** a experiência posterior de recolorir os textos e números das pontuações em amarelo **não integra esta versão-base**. Não misturar o pacote opcional de cores com os arquivos oficiais sem registrar uma nova revisão.
 
-## 1. Visão geral e objetivo
+## 🎮 1. Visão geral e objetivo
 
 O projeto é um jogo 2D de ação e sobrevivência, inspirado em jogos de deslocamento lateral, em que o jogador enfrenta ondas de zumbis e um chefe final. A implementação combina um programa em C executado no Linux da DE1-SoC com um coprocessador gráfico implementado em Verilog na FPGA. O processador controla a lógica do jogo e envia comandos gráficos; a FPGA participa da composição da imagem, utilizando sprites, memória gráfica, paleta e primitivas geométricas.
 
 O trabalho evoluiu de uma integração básica de movimentação, entradas e renderização (Problema 2) para um jogo com fluxo completo, progressão, interface, combate, itens, dificuldades, chefe, pontuação persistente e monitoramento de desempenho (Problema 3). Esta documentação descreve o que foi identificado nos arquivos de código e no histórico de desenvolvimento; a comprovação de funcionamento físico depende dos testes registrados pela equipe.
 
-## 2. Evolução do Problema 2 para o Problema 3
+## 🧬 2. Evolução do Problema 2 para o Problema 3
 
 | Área | Evolução implementada/documentada |
 |---|---|
@@ -29,7 +52,7 @@ O trabalho evoluiu de uma integração básica de movimentação, entradas e ren
 
 **Nota sobre requisitos:** uma documentação antiga mencionava acelerômetro, mas a equipe recebeu esclarecimento de que essa exigência era um erro do enunciado. O projeto documentado usa teclado e mouse; não se afirma implementação de acelerômetro.
 
-## 3. Organização do software e do hardware
+## 🧱 3. Organização do software e do hardware
 
 - **Versão monolítica `game.c`:** referência funcional anterior à refatoração, reunindo estados, física, waves, inimigos, Boss, colisões, armas, consumíveis, desenho, pontuação e estatísticas.
 - **Versão modularizada (`main.c` e `src/*.c`):** primeira reorganização de manutenção descrita na seção 16; ainda não substitui automaticamente a versão monolítica validada.
@@ -49,7 +72,7 @@ O trabalho evoluiu de uma integração básica de movimentação, entradas e ren
 4. `gpu_frame_commit()` indica que o quadro está pronto para apresentação no hardware.
 5. No modo debug, o programa coleta e imprime estatísticas aproximadamente uma vez por segundo.
 
-## 4. Dinâmica do jogo
+## 🕹️ 4. Dinâmica do jogo
 
 O jogo possui os estados `MENU`, `PLAYING`, `PAUSED`, `GAME_OVER`, `VICTORY` e `EXIT_GAME`.
 
@@ -76,7 +99,7 @@ A câmera acompanha o avanço do personagem e o cenário utiliza scroll horizont
 
 O personagem ajusta a direção conforme a movimentação e a posição do cursor ao atirar. A lógica utiliza espelhamento horizontal (`hflip`) em vez de manter sprites separados para cada direção.
 
-## 5. Waves, dificuldades e inimigos
+## 🧟 5. Waves, dificuldades e inimigos
 
 Há **cinco waves**: as quatro primeiras são compostas por zumbis comuns e a quinta apresenta o Boss. Entre ondas, o código prevê intervalo de 150 quadros (aproximadamente 2,5 segundos a 60 FPS), e o aviso de wave dura 120 quadros (aproximadamente 2 segundos).
 
@@ -98,7 +121,7 @@ O chefe ocupa **48×48 pixels**, composto por uma grade **3×3 de sprites de 16�
 
 Parâmetros identificados no código: deslocamento lento de 0,35 px/quadro; dash de 3,5 px/quadro; disparo do dash em faixa de distância configurada de 50 a 120 pixels; duração máxima de 30 quadros; cooldown de dash de 90 quadros; alcance de ataque de 25 pixels. A orientação do Boss e a posição de suas nove partes devem ser espelhadas conjuntamente.
 
-## 6. Armas, munição, vida e consumíveis
+## 🔫 6. Armas, munição, vida e consumíveis
 
 O jogador possui **três vidas**, representadas no HUD por corações simplificados com primitivas geométricas. A invulnerabilidade temporária após receber dano é usada para evitar perdas repetidas imediatas.
 
@@ -115,7 +138,7 @@ O jogador possui **três vidas**, representadas no HUD por corações simplifica
 
 O código mantém até **três pickups ativos** simultaneamente, com intervalo de geração configurado em 300 quadros. Os consumíveis usam imagens pequenas de **8×8 pixels**. O HUD inclui arma equipada e contagem de munição com dígitos gráficos, evitando zeros desnecessários à esquerda.
 
-## 7. Interface gráfica e otimizações
+## 🖼️ 7. Interface gráfica e otimizações
 
 A interface foi ampliada com menu inicial, dificuldade visualmente indicada por cores, tela de pausa, avisos de wave, informações de vida/munição, SCORE durante a partida e telas finais. As telas estáticas são armazenadas em formato **RLE**, reduzindo a necessidade de desenhar letras por primitivas a cada quadro.
 
@@ -123,7 +146,7 @@ O motor trabalha com **32 slots de sprites** por banco de OAM. O código procura
 
 O projeto usa o mecanismo de commit de quadro e troca de buffer no intervalo vertical (VBlank), conforme a integração documentada, para reduzir a exibição de atualizações parciais. Isso não equivale, por si só, a uma garantia de ausência total de flicker em qualquer configuração.
 
-## 8. Sistema de pontuação e ranking
+## 🏆 8. Sistema de pontuação e ranking
 
 | Evento | Pontos |
 |---|---:|
@@ -137,7 +160,7 @@ As telas de **VITÓRIA** e **GAME OVER** mostram **SUA PONTUAÇÃO** e **MELHOR 
 
 **Atenção:** `ranking.txt` usa caminho relativo ao diretório de execução. Para preservar o histórico, execute o jogo sempre na pasta esperada ou copie o arquivo junto com a entrega quando for apropriado.
 
-## 9. Estatísticas e monitoramento pelo terminal
+## 📊 9. Estatísticas e monitoramento pelo terminal
 
 Execute o programa com `--debug` para imprimir uma linha de diagnóstico aproximadamente a cada segundo:
 
@@ -167,7 +190,7 @@ A versão-base substituiu o campo de terminal `pickups=N` por `Quadros(ms)=...`,
 
 A 60 FPS, cada quadro equivale a cerca de **16,67 ms**; a 30 FPS, cerca de **33,33 ms**. Essa relação mede a cadência observada do laço do jogo. Para avaliar tempo de execução de comandos na FPGA, seria necessário acrescentar instrumentação de hardware ou telemetria apropriada; o campo atual **não comprova latência da FPGA**.
 
-## 10. Compilação e execução
+## 💻 10. Compilação e execução
 
 **Pré-requisitos:** DE1-SoC com Linux funcional; bitstream FPGA compatível carregado; arquivos `.mif`/paleta coerentes com a versão do motor; toolchain C/Assembly ARM; permissões de acesso aos dispositivos gráficos e de entrada.
 
@@ -183,7 +206,191 @@ Se o ambiente exigir privilégios para `/dev/mem` ou `/dev/input/event*`, execut
 
 Para recompilar após alterações no C, normalmente basta executar `make clean && make`. Alterações em `motor_sprite.v`, paletas ou `.mif` podem exigir **nova compilação no Quartus e reprogramação da FPGA**.
 
-## 11. Testes e evidências recomendadas para a entrega
+## 10.1. Tutorial para baixar, compilar e executar o jogo (DE1-SoC)
+
+Este procedimento se destina a quem recebe o repositório pela primeira vez. **O jogo não roda como aplicativo gráfico comum de Windows ou Linux x86:** o executável é destinado ao processador **ARM da DE1-SoC**, com Linux e coprocessador gráfico configurado na FPGA. É necessário conectar teclado, mouse e monitor VGA à plataforma conforme a montagem utilizada pelo grupo.
+
+### A. Obter os arquivos
+
+**Opção 1 — GitHub:** na página do repositório do grupo, clique em **Code → Download ZIP**, transfira o arquivo para a DE1-SoC e extraia-o. Se o Git estiver instalado na placa e o endereço do repositório for conhecido, também é possível usar:
+
+```bash
+git clone URL_DO_REPOSITORIO
+cd NOME_DA_PASTA_CLONADA
+```
+
+Substitua os campos em maiúsculas pelo endereço e pelo nome **reais** do repositório. Não existe um endereço GitHub novo definido neste documento.
+
+**Opção 2 — pacote ZIP:** copie o ZIP do projeto para a placa (por pendrive, rede ou outro meio disponível) e, na pasta em que o arquivo foi colocado, execute:
+
+```bash
+unzip NOME_DO_ARQUIVO.zip
+cd NOME_DA_PASTA_EXTRAIDA
+```
+
+Caso `unzip` não esteja instalado, extraia o pacote no computador antes de transferi-lo. A estrutura da pasta extraída pode variar conforme o método de distribuição.
+
+### A.1. Fluxo utilizado pelo grupo: acessar a placa por SSH
+
+Durante o desenvolvimento, o grupo trabalhou **remotamente no Linux da DE1-SoC por SSH**: os arquivos eram enviados à placa, a compilação era feita **no ARM da placa** e o executável era iniciado pelo terminal remoto. O SSH serve para acessar o terminal; **a imagem do jogo aparece no monitor VGA conectado à DE1-SoC**, não na janela SSH.
+
+**Pré-requisitos:** computador e DE1-SoC com conectividade de rede, serviço SSH ativo na placa, usuário e endereço IP da placa conhecidos. Os valores exatos de usuário/IP e o caminho de trabalho da equipe **não foram preservados nesta documentação**; portanto, substitua os campos abaixo pelos valores reais, sem copiar literalmente os exemplos.
+
+No terminal do **computador**, descubra o endereço da placa com a equipe ou consulte a configuração de rede da DE1-SoC. Depois, conecte-se:
+
+```bash
+ssh USUARIO_DA_PLACA@IP_DA_PLACA
+```
+
+Quando solicitado, informe a senha do **usuário da placa**. A primeira conexão pode solicitar a confirmação da chave do servidor; confira a identidade da placa antes de aceitar.
+
+**Transferência por SCP — executar no terminal do computador, fora da sessão SSH:** entre na pasta que contém o projeto e envie o diretório do driver modularizado:
+
+```bash
+scp -r driver USUARIO_DA_PLACA@IP_DA_PLACA:~/
+```
+
+Esse comando cria ou atualiza os arquivos transferidos em `~/driver` na placa. Para enviar o **projeto inteiro** (incluindo documentação e outros diretórios), a partir da pasta que contém o diretório do projeto, utilize:
+
+```bash
+scp -r NOME_DA_PASTA_DO_PROJETO USUARIO_DA_PLACA@IP_DA_PLACA:~/
+```
+
+> **Cuidado:** `scp -r` para uma pasta que já existe pode mesclar arquivos com versões antigas. Para uma entrega reproduzível, prefira uma pasta de destino nova ou confira os arquivos com `ls` antes de compilar. O `scp` transfere arquivos; ele não programa a FPGA.
+
+Após a transferência, conecte-se via SSH (se ainda não estiver conectado) e, **agora no terminal remoto da placa**, execute:
+
+```bash
+cd ~/driver
+ls Makefile
+make clean
+make CC=gcc
+./jogo --debug
+```
+
+Se você enviou o projeto completo, o caminho pode ser `~/NOME_DA_PASTA_DO_PROJETO/driver` em vez de `~/driver`. Confira com `pwd` e `ls` antes de executar o `make`. Caso sejam necessários privilégios para os periféricos, utilize `sudo ./jogo --debug`, conforme as permissões configuradas na placa.
+
+**Alternativa via Git:** após entrar por SSH, é possível executar `git clone URL_REAL_DO_REPOSITORIO` na placa, desde que ela tenha Git e acesso à rede. Nesse caso, siga as etapas B–D a partir da pasta clonada, sem precisar de SCP.
+
+**Resumo do local de execução:** `ssh` e `scp` são iniciados no computador; `make` e `./jogo` rodam no terminal da **DE1-SoC**. Antes de iniciar o executável, a FPGA precisa estar programada com o bitstream compatível.
+
+### B. Localizar a pasta de compilação
+
+Na **primeira versão modularizada entregue**, os arquivos de compilação estão dentro de `driver/`:
+
+```text
+projeto/
+└── driver/
+    ├── Makefile
+    ├── main.c
+    ├── src/
+    │   ├── game_state.c
+    │   ├── game_update.c
+    │   ├── game_render.c
+    │   ├── weapons.c
+    │   └── ...
+    ├── gpu_driver.s
+    ├── gpu_hl.c
+    ├── platform_linux.c
+    ├── gpu.h
+    ├── platform.h
+    └── telas.h
+```
+
+A partir da raiz extraída, entre na pasta que contém o `Makefile`:
+
+```bash
+cd driver
+ls
+```
+
+**Atenção:** se o repositório final tiver sido reorganizado e o `Makefile` estiver na raiz, execute os comandos **na raiz**, sem `cd driver`. Use `pwd` e `ls Makefile` para confirmar onde você está. **Não execute `make` dentro de `src/` e não compile os arquivos `src/*.c` separadamente:** nessa refatoração, eles são incluídos pelo `main.c` e compilados como uma única unidade.
+
+### C. Preparar a FPGA e compilar na placa
+
+Antes de iniciar o jogo, programe a FPGA com o **projeto Quartus/bitstream correspondente à versão entregue**, incluindo os arquivos MIF, a paleta e os recursos gráficos compatíveis. A programação da FPGA depende do fluxo usado pelo grupo; **não há, nos arquivos verificados, um comando universal de gravação ou nome definitivo de bitstream que possa ser indicado com segurança**. O responsável pela entrega deve informar esse procedimento e o arquivo correto no repositório.
+
+No terminal Linux da **DE1-SoC**, já dentro da pasta do `Makefile`:
+
+```bash
+make clean
+make CC=gcc
+```
+
+Se a compilação terminar sem erros, será criado o executável `jogo`. Para confirmar:
+
+```bash
+ls -l jogo
+```
+
+> **Computador pessoal:** o Assembly `gpu_driver.s` usa a arquitetura ARM; não execute `make CC=gcc` com GCC x86 esperando gerar um jogo para Windows ou PC comum. Uma compilação cruzada exige toolchain ARM compatível, por exemplo `make CC=arm-linux-gnueabihf-gcc`, e **não substitui** a execução na placa.
+
+### D. Executar o jogo
+
+Na mesma pasta em que o executável foi criado:
+
+```bash
+./jogo
+```
+
+Para acompanhar FPS, uso de CPU, memória e `Quadros(ms)`:
+
+```bash
+./jogo --debug
+```
+
+Se aparecer **`Permission denied`** por falta de permissão de execução, verifique o arquivo e use `chmod +x jogo` quando apropriado. Se o programa não conseguir abrir `/dev/mem` ou `/dev/input/event*` por falta de permissão, a configuração da placa pode exigir:
+
+```bash
+sudo ./jogo --debug
+```
+
+Use privilégios elevados somente na DE1-SoC de teste, quando necessários, e não como solução genérica para qualquer erro.
+
+### E. Controles básicos
+
+| Comando | Ação |
+|---|---|
+| `A` / `D` | Movimentar para esquerda/direita |
+| `W` | Pular |
+| Mouse (botão esquerdo) | Atirar na direção da mira |
+| `R` | Recarregar a arma |
+| `1` / `2` | Selecionar rifle / lança-granadas (após desbloqueio) |
+| `P` | Pausar/retomar |
+| `F5` | Reiniciar |
+| `Enter` | Confirmar seleção no menu |
+
+### F. Recompilar depois de uma alteração
+
+Se modificar o código C e mantiver a mesma interface gráfica e os mesmos recursos da FPGA:
+
+```bash
+make clean
+make CC=gcc
+./jogo --debug
+```
+
+Se modificar arquivos **Verilog, MIF, paleta ou a interface de hardware**, pode ser necessário recompilar o projeto no Quartus e reprogramar a FPGA antes de executar o jogo.
+
+### G. Solução de problemas frequentes
+
+| Sintoma | O que verificar |
+|---|---|
+| `make: No targets specified` ou `No makefile found` | Execute `pwd` e `ls Makefile`; entre na pasta que contém o Makefile. |
+| `No such file or directory` ao executar `./jogo` | Confirme que a compilação terminou e que `ls -l jogo` mostra o binário; verifique também a arquitetura do executável. |
+| Erro de Assembly/instrução desconhecida | Confirme que está compilando para **ARM**, não x86. |
+| `Permission denied` em `/dev/mem` ou `/dev/input` | Confira as permissões e os dispositivos; use `sudo` apenas se necessário. |
+| Jogo inicia, mas não aparece imagem no VGA | Verifique conexão VGA, FPGA programada e correspondência entre bitstream, MIFs e software. |
+| Teclado ou mouse não respondem | Confira conexão USB, presença de `/dev/input/event*` e permissões de leitura. |
+| Sprites ou cores incorretos | Verifique se os arquivos MIF/paleta pertencem à mesma versão do código e do bitstream. |
+
+### H. Como registrar a reprodução para a avaliação
+
+Guarde o comando de compilação e seu resultado, a versão do projeto Quartus programada, um registro da execução `./jogo --debug`, fotos do monitor VGA e os resultados dos testes de teclado/mouse. **A modularização ainda requer teste de regressão na placa**: não se deve presumir que o resultado da versão monolítica comprova automaticamente a nova organização.
+
+---
+
+## 🧪 11. Testes e evidências recomendadas para a entrega
 
 | Teste | Evidência recomendada |
 |---|---|
@@ -201,7 +408,7 @@ Para recompilar após alterações no C, normalmente basta executar `make clean 
 
 **Situação das metas:** os recursos acima foram identificados na versão-base do código e nas iterações documentadas. A entrega deve anexar evidências de execução para marcar como *validado em hardware* cada item efetivamente testado. Não há, neste README, afirmação de que todas as combinações de dificuldade, arma, onda e tela foram verificadas fisicamente.
 
-## 12. Histórico de falhas, diagnóstico e correções do driver e do RTL
+## 🐛 12. Histórico de falhas, diagnóstico e correções do driver e do RTL
 
 A integração entre o driver ARM, o decodificador de comandos e os módulos Verilog exigiu correções de protocolo, endereçamento, transparência e sincronização. A tabela resume **falhas registradas** no documento técnico `ALTERACOES.md`; não se trata de hipóteses criadas a partir da versão final.
 
@@ -213,6 +420,24 @@ A integração entre o driver ARM, o decodificador de comandos e os módulos Ver
 | B4 | Risco de travamento ao encher a FIFO | `gpu_write_cmd` sem limite de espera | Reintroduzido `POLL_TIMEOUT=0x100000`, com retorno de erro −1 em caso de esgotamento | Correção registrada no Assembly; sem resultado isolado de teste físico de FIFO cheia |
 
 **Limitações conhecidas da correção de sprites:** a busca por transparência considera os dois primeiros candidatos; se ambos forem transparentes e houver um terceiro atrás, ele poderá não aparecer. A interpretação de X negativo é limitada a −64 até −1.
+
+### 12.1 Evidências visuais — antes dos ajustes e resultado esperado após correção
+
+As duas imagens abaixo documentam a diferença visual associada ao **erro B1 de empacotamento de coordenadas X/Y**. Em cada comparação, o painel **à esquerda** está identificado como **“Driver PBL03 (atual)”**, mostrando o comportamento com bugs, e o painel **à direita** como **“Esperado (empacotamento do RTL)”**, mostrando a disposição correta esperada após o ajuste. Portanto, são **comparações de diagnóstico e referência visual**, e não capturas que, sozinhas, comprovem a execução da versão corrigida na DE1-SoC.
+
+**Antes e depois — retângulos e elementos da interface:** antes, o retângulo cinza aparece no alto da tela e o amarelo na parte inferior, fora das posições pretendidas; na referência corrigida, os retângulos aparecem em posições alinhadas ao cenário.
+
+![Comparação do posicionamento dos retângulos antes da correção e resultado esperado após o ajuste do driver](docs/evidencias/comparacao_menu.png)
+
+*Figura 3 — À esquerda, renderização com bugs no driver PBL03; à direita, posicionamento esperado com empacotamento compatível com o RTL.*
+
+**Antes e depois — personagens e HUD:** antes, o jogador e os zumbis aparecem suspensos acima do chão e a barra amarela está deslocada; na referência corrigida, os personagens estão sobre o piso e os elementos do HUD ocupam as posições previstas.
+
+![Comparação da renderização dos personagens e HUD antes da correção e resultado esperado após o ajuste do driver](docs/evidencias/comparacao_jogo.png)
+
+*Figura 4 — À esquerda, personagens e HUD com coordenadas incorretas; à direita, resultado visual esperado após a correção do empacotamento X/Y.*
+
+**Correção associada:** conforme o histórico B1, as rotinas `gpu_drv_bg_scroll`, `gpu_drv_spr_pos`, `gpu_drv_rect_p0` e `gpu_drv_rect_p1` foram ajustadas para codificar X em 9 bits e Y em 8 bits, deslocando Y em 9 posições (`lsl #9`) em vez de 10. A validação física final deve ser documentada separadamente.
 
 ### Sincronização e ajustes adicionais R1–R5
 
@@ -228,7 +453,7 @@ A ISA foi estendida com os comandos **engine 6, registrador 0** (escrita de tile
 
 O registro de engenharia também menciona a atualização de `gpu_top_hw.tcl` e a necessidade de regenerar `soc_system.qsys` no Platform Designer, incluir novos arquivos Verilog no Quartus e conferir o `.mif` carregado. **Na etapa documentada por `ALTERACOES.md`, esses procedimentos de Quartus e a validação na placa ainda constavam como pendentes.** Não se deve converter essa anotação histórica em afirmação de falha ou sucesso da versão atual sem logs posteriores.
 
-## 13. Testbenches, testes de carga e resultados
+## 🔬 13. Testbenches, testes de carga e resultados
 
 ### 13.1 Matriz de testes documentados
 
@@ -276,11 +501,11 @@ O resultado mostra que a rotina reescrevia os slots gráficos por quadro, mesmo 
 
 **Critério de evidência para entrega:** marcar como *aprovado em simulação* somente o que os logs demonstram; marcar como *aprovado em hardware* somente testes acompanhados de foto, vídeo, log ou relato específico de execução na placa. O funcionamento geral do jogo foi relatado durante a evolução, mas os arquivos de testes examinados não comprovam, individualmente, todas as combinações de waves, armas, dificuldade e interface.
 
-## 14. Evidências que devem acompanhar a entrega
+## 📸 14. Evidências que devem acompanhar a entrega
 
 Para permitir reprodução e avaliação, recomenda-se anexar: `ALTERACOES.md`; arquivos `tb/*.v` e `run_tests.sh` correspondentes à revisão efetivamente utilizada; `resultados.txt` do teste de carga; logs de compilação/simulação; projeto Quartus e relatório de timing; `game.c`, driver e bitstream compatíveis; capturas de execução na DE1-SoC (menu, jogabilidade, Boss, GAME OVER, VITÓRIA, ranking e `--debug`). **Não inventar resultados ausentes**: preencher os testes físicos somente após conferência com os registros da equipe.
 
-## 15. Limitações e cuidados técnicos
+## ⚠️ 15. Limitações e cuidados técnicos
 
 1. **Orçamento gráfico:** até 32 sprites por banco; cenas densas exigem cuidado com alocação e atualização de OAM.
 2. **Compatibilidade de versões:** `game.c`, `motor_sprite.v`, `.mif` e paleta precisam corresponder ao mesmo conjunto de índices e modos gráficos.
@@ -289,7 +514,7 @@ Para permitir reprodução e avaliação, recomenda-se anexar: `ALTERACOES.md`; 
 5. **Fontes e telas:** textos estáticos são incorporados às imagens RLE; alterações visuais podem exigir regeneração de `telas.h`.
 6. **Escopo da versão:** o pacote opcional de **pontuações amarelas** não faz parte da versão oficial descrita aqui.
 
-## 16. Modularização do código C — evolução da manutenção
+## 🧩 16. Modularização do código C — evolução da manutenção
 
 Após a implementação das funcionalidades do Problema 3, o `game.c` cresceu e passou a concentrar a lógica do jogo, a renderização, o ranking e o monitoramento. Foi criada uma **primeira versão modularizada** a partir do `driver.zip` recebido, para facilitar a localização e manutenção das rotinas sem introduzir mudanças deliberadas na jogabilidade.
 
@@ -316,7 +541,7 @@ O `Makefile` foi adaptado à nova organização. O pacote modularizado informa q
 
 **Roteiro de regressão recomendado:** comparar, entre a versão monolítica e a modularizada, inicialização da GPU, menus/dificuldade, controles simultâneos, movimento e scroll, armas e munição, coleta, progressão das cinco waves, Boss, pausas, telas GAME OVER/VITÓRIA, ranking persistente e `--debug`; observar flicker, travamentos e tempo de quadro.
 
-## 17. Histórico de integração: informações complementares dos READMEs de desenvolvimento
+## 🛠️ 17. Histórico de integração: informações complementares dos READMEs de desenvolvimento
 
 Os arquivos de integração anexados ajudam a reconstruir **decisões e limitações de versões intermediárias**. Eles não devem ser tratados como prova de que cada funcionalidade ou pendência continua idêntica na versão final.
 
@@ -354,7 +579,7 @@ Os arquivos de integração anexados ajudam a reconstruir **decisões e limitaç
 
 Esses registros complementam os testbenches e testes de flicker da seção 13, mas não substituem seus logs originais. Os documentos fornecidos **não registram uma lista nova de testbenches executados** nem permitem afirmar aprovação ou falha de testbenches além das evidências já descritas na seção de testes.
 
-## 19. Conformidade com o documento avaliativo PBL03 — Problema 3 (2026.2)
+## 📋 19. Conformidade com o documento avaliativo PBL03 — Problema 3 (2026.2)
 
 Esta seção confronta a implementação e as evidências disponíveis com os itens **3.1, 3.2, 4.1 a 4.4 e 5** do enunciado da UEFS. Os status distinguem **implementação identificada** de **aprovação comprovada em teste**. Não se atribui aprovação a uma funcionalidade apenas por existir no código.
 
@@ -425,7 +650,7 @@ Os quatro resultados acima foram **confirmados pelo grupo**, sem logs ou gravaç
 
 **Observação sobre testes anteriores:** a seção 13 distingue testes de bancada, simulação e testes físicos. Uma simulação aprovada de FIFO, sprites ou VBlank não certifica automaticamente a integração completa. O enunciado exige **demonstração na placa** e testes escolhidos pelo tutor.
 
-## 20. Checklist da Seção 5 — Produto e documentação obrigatória
+## 📦 20. Checklist da Seção 5 — Produto e documentação obrigatória
 
 Esta seção foi estruturada diretamente a partir do **item 5 — Produto, páginas 3–4 do documento avaliativo**. O objetivo é facilitar a conferência antes de enviar o repositório e apresentar o sistema.
 
@@ -492,13 +717,13 @@ Esta seção foi estruturada diretamente a partir do **item 5 — Produto, pági
 
 Não há evidência suficiente, nos materiais recebidos, para afirmar atendimento integral dos seguintes pontos: **(a)** latência de entrada ≤100 ms; **(b)** registro de logs que comprovem os 60 FPS relatados em diferentes cenários de carga; **(c)** taxa real do vídeo VGA e estabilidade prolongada; **(d)** latência quantitativa dos comandos; **(e)** tratamento de comandos inválidos diretamente na API Assembly/ISA com teste específico (a seção 22 documenta a FIFO e um **modelo** de timeout aprovado, não a rotina Assembly real) (os quatro testes funcionais da aplicação foram aprovados por relato do grupo); **(f)** cobertura integral da API de carregamento/status e sua documentação de parâmetros/retornos; **(g)** compatibilidade retroativa completa com a ISA do Problema 2; **(h)** demonstração final presencial e seus registros; **(i)** projeto Quartus e versão exata de hardware associados ao código entregue; **(j)** compilação ARM e regressão física da versão modularizada. Esses itens são **pendentes de comprovação ou complementação**, não automaticamente falhas observadas em execução.
 
-## 21. Nota isolada — referência ao acelerômetro no enunciado
+## 📌 21. Nota isolada — referência ao acelerômetro no enunciado
 
 **Este item está intencionalmente separado da matriz de pendências do jogo.** O PDF do Problema 3, na seção 4.3, inclui a leitura do acelerômetro da DE1-SoC. Entretanto, conforme esclarecimento do professor relatado pela equipe durante o PBL, essa menção foi um **erro do enunciado** e o acelerômetro **não é exigido** na implementação avaliada. Por esse motivo, o jogo usa teclado e mouse, e **não implementa leitura do acelerômetro**.
 
 O PDF fornecido **não contém uma errata escrita** que formalize essa dispensa. Recomenda-se guardar confirmação do professor/tutor, caso a banca solicite justificativa. A ausência do acelerômetro não foi misturada às lacunas de desempenho, testes ou API descritas nas seções 19 e 20.
 
-## 22. Evidências reproduzíveis — FIFO e modelo de timeout (17/11/2026)
+## 🧪 22. Evidências reproduzíveis — FIFO e modelo de timeout (17/11/2026)
 
 Esta seção reúne os **testes efetivamente executados pelo grupo em casa**, no **ModelSim Intel FPGA Edition 10.5b**, e as capturas da janela *Transcript*. Os arquivos de simulação ficam em [`tests/modelsim/`](tests/modelsim/) e os prints em [`docs/evidencias/`](docs/evidencias/). Para que as imagens apareçam no GitHub, mantenha essas pastas junto do `README.md` na raiz do repositório.
 
@@ -549,10 +774,12 @@ run -all
 | `tests/modelsim/COMO_TESTAR_FIFO.md` e `COMO_TESTAR_TIMEOUT.md` | Instruções de execução |
 | `docs/evidencias/fifo_cheia_passou.png` | Print do teste da FIFO |
 | `docs/evidencias/timeout_modelo_passou.png` | Print do teste do modelo de timeout |
+| `docs/evidencias/comparacao_menu.png` | Comparação visual de retângulos e posicionamento X/Y (bugs × esperado) |
+| `docs/evidencias/comparacao_jogo.png` | Comparação visual dos personagens e HUD (bugs × esperado) |
 
 **Rastreabilidade:** ambos os resultados foram relatados e evidenciados pelo grupo em 17/11/2026. Os testes são independentes da demonstração presencial exigida pelo PBL03. A nota sobre o acelerômetro permanece isolada na seção 21.
 
-## 18. Conclusão
+## 🏁 23. Conclusão
 
 A evolução do projeto resultou em um jogo de ação com integração entre software embarcado e lógica programável, controle por teclado/mouse, progressão por cinco waves, chefe final composto por múltiplos sprites, recursos de combate e coleta, telas completas de interface, pontuação persistente e acompanhamento básico de desempenho. O desenvolvimento também envolveu otimização de sprites, compatibilização de assets com o hardware e cuidados de sincronização na apresentação dos quadros.
 
