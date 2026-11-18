@@ -29,7 +29,7 @@
   <img alt="Instituição UEFS" src="https://img.shields.io/badge/INSTITUI%C3%87%C3%83O-UEFS-166534?style=flat-square&labelColor=202020" />
 </p>
 
-**[☣️ O Surto](#-1-visão-geral-e-objetivo) · [🔫 Arsenal](#-3-organização-do-software-e-do-hardware) · [🎒 Instalação](#-10-Compilação-e-execução) · [🧪 Testes](#-12-Histórico-de-falhas,-diagnóstico-e-revisões-do-driver-e-do-RTL)**
+**[☣️ O Surto](#-1-visão-geral-e-objetivo) · [🔫 Arsenal](#-3-organização-do-software-e-do-hardware) · [🎒 Instalação](#-10-Compilação-e-execução) · [🧪 Testes](#-11-Histórico-de-falhas,-diagnóstico-e-revisões-do-driver-e-do-RTL)**
 
 </div>
 
