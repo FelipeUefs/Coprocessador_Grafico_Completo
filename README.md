@@ -29,7 +29,7 @@
   <img alt="Instituição UEFS" src="https://img.shields.io/badge/INSTITUI%C3%87%C3%83O-UEFS-166534?style=flat-square&labelColor=202020" />
 </p>
 
-**[☣️ O Surto](#-1-visão-geral-e-objetivo) · [🔫 Arsenal](#-3-organização-do-software-e-do-hardware) · [🎒 Instalação](#-10-Compilação-e-execução) · [🧪 Testes](#-13-Testbenches,-testes-de-carga-e-resultados)**
+**[☣️ O Surto](#-1-visão-geral-e-objetivo) · [🔫 Arsenal](#-3-organização-do-software-e-do-hardware) · [🎒 Instalação](#-10-Compilação-e-execução) · [🧪 Testes](#-12-Histórico-de-falhas,-diagnóstico-e-revisões-do-driver-e-do-RTL)**
 
 </div>
 
@@ -418,25 +418,7 @@ Guarde o comando de compilação e seu resultado, a versão do projeto Quartus p
 
 ---
 
-## 🧪 11. Testes e evidências recomendadas para a entrega
-
-| Teste | Evidência recomendada |
-|---|---|
-| Inicialização | Foto/vídeo do menu e inicialização sem erro |
-| Controles | Vídeo de movimento, pulo, mira e disparo |
-| Dificuldades | Registro de seleção e diferença no comportamento dos inimigos |
-| Waves | Vídeo/prints da progressão e da quinta wave |
-| Boss | Registro da montagem visual, movimentação, dash, ataque e derrota |
-| Armas e pickups | Coleta, desbloqueio, troca de arma, munição e recuperação de vida |
-| Pausa e telas finais | Menu de pausa, GAME OVER e VITÓRIA com botões funcionais |
-| Pontuação | Valores antes/depois de eliminações e conclusão de wave |
-| Persistência | Conteúdo do `ranking.txt` após partidas distintas |
-| Desempenho | Captura real do terminal com `./jogo --debug` |
-| Integração | Registro do bitstream, arquivos `.mif` e revisão dos fontes efetivamente usados na placa |
-
-**Situação das metas:** os recursos acima foram identificados na versão-base do código e nas iterações documentadas. A entrega deve anexar evidências de execução para marcar como *validado em hardware* cada item efetivamente testado. Não há, neste README, afirmação de que todas as combinações de dificuldade, arma, onda e tela foram verificadas fisicamente.
-
-## 🐛 12. Histórico de falhas, diagnóstico e correções do driver e do RTL
+## 🐛 11. Histórico de falhas, diagnóstico e correções do driver e do RTL
 
 A integração entre o driver ARM, o decodificador de comandos e os módulos Verilog exigiu correções de protocolo, endereçamento, transparência e sincronização. A tabela resume **falhas registradas** no documento técnico `ALTERACOES.md`; não se trata de hipóteses criadas a partir da versão final.
 
@@ -449,7 +431,7 @@ A integração entre o driver ARM, o decodificador de comandos e os módulos Ver
 
 **Limitações conhecidas da correção de sprites:** a busca por transparência considera os dois primeiros candidatos; se ambos forem transparentes e houver um terceiro atrás, ele poderá não aparecer. A interpretação de X negativo é limitada a −64 até −1.
 
-### 12.1 Evidências visuais — antes dos ajustes e resultado esperado após correção
+### 11.1 Evidências visuais — antes dos ajustes e resultado esperado após correção
 
 As duas imagens abaixo documentam a diferença visual associada ao **erro B1 de empacotamento de coordenadas X/Y**. Em cada comparação, o painel **à esquerda** está identificado como **“Driver PBL03 (atual)”**, mostrando o comportamento com bugs, e o painel **à direita** como **“Esperado (empacotamento do RTL)”**, mostrando a disposição correta esperada após o ajuste. Portanto, são **comparações de diagnóstico e referência visual**, e não capturas que, sozinhas, comprovem a execução da versão corrigida na DE1-SoC.
 
@@ -481,9 +463,9 @@ A ISA foi estendida com os comandos **engine 6, registrador 0** (escrita de tile
 
 O registro de engenharia também menciona a atualização de `gpu_top_hw.tcl` e a necessidade de regenerar `soc_system.qsys` no Platform Designer, incluir novos arquivos Verilog no Quartus e conferir o `.mif` carregado.
 
-## 🔬 13. Testbenches, testes de carga e resultados
+## 🔬 12. Testbenches, testes de carga e resultados
 
-### 13.1 Matriz de testes documentados
+### 12.1 Matriz de testes documentados
 
 | Teste | Objetivo | Resultado registrado | Ambiente / interpretação |
 |---|---|---|---|
@@ -500,7 +482,7 @@ O registro de engenharia também menciona a atualização de `gpu_top_hw.tcl` e 
 | Integração de `frame_bank` | Verificar commit sincronizado | **PASSOU no registro:** 400 quadros com commit por quadro | Teste de integração em simulação |
 | `PBL03_Testes_Flicker.zip` / `test_render` | Contar chamadas gráficas sob diferentes cargas | **EXECUTOU:** cenários de 1, 2, 4 e 8 zumbis, além de scroll e tiro | Instrumentação em host; não mede transações MMIO nem flicker na VGA |
 
-### 13.2 Diagnóstico de carga e flicker
+### 12.2 Diagnóstico de carga e flicker
 
 O pacote `PBL03_Testes_Flicker.zip` inclui `novo_drive/test_render.c`, `run_tests.sh`, `README_TESTES.md` e `resultados.txt`. O teste substitui chamadas gráficas por contadores no computador Linux, **sem produzir imagem VGA**. O log registra seis cenários:
 
@@ -515,7 +497,7 @@ O pacote `PBL03_Testes_Flicker.zip` inclui `novo_drive/test_render.c`, `run_test
 
 O resultado mostra que a rotina reescrevia os slots gráficos por quadro, mesmo quando a quantidade de sprites ativos mudava. O plano de ensaio físico recomendava testar `MAX_ZOMBIES=1`, `2`, `4` e `8`, caminhando, pulando, atirando, recarregando e observando scroll.
 
-### 13.3 Erros de construção e resolução — síntese
+### 12.3 Erros de construção e resolução — síntese
 
 1. **Coordenadas erradas no driver:** corrigido o layout de bits de X/Y, alinhando comandos C/Assembly ao decodificador Verilog.
 2. **Transparência incorreta:** adicionada consulta ao texel antes de definir qual sprite fica visível.
@@ -526,7 +508,7 @@ O resultado mostra que a rotina reescrevia os slots gráficos por quadro, mesmo 
 7. **Atualizações visíveis no meio do quadro:** incorporados bancos duplos e commit no VBlank.
 8. **Compatibilidade dos arquivos do jogo:** versões de `game.c`, driver, `motor_sprite.v`, `.mif` e paleta precisam ser mantidas em conjunto; o `game.c` defeituoso encontrado anteriormente na pasta `Drive Integrado` que foi descartado, em vez de usado como base de integração.
 
-## ⚠️ 14. Limitações e cuidados técnicos
+## ⚠️ 13. Limitações e cuidados técnicos
 
 1. **Orçamento gráfico:** até 32 sprites por banco; cenas densas exigem cuidado com alocação e atualização de OAM.
 2. **Compatibilidade de versões:** `game.c`, `motor_sprite.v`, `.mif` e paleta precisam corresponder ao mesmo conjunto de índices e modos gráficos.
@@ -535,7 +517,7 @@ O resultado mostra que a rotina reescrevia os slots gráficos por quadro, mesmo 
 5. **Fontes e telas:** textos estáticos são incorporados às imagens RLE; alterações visuais podem exigir regeneração de `telas.h`.
 6. **Escopo da versão:** o pacote opcional de **pontuações amarelas** não faz parte da versão oficial descrita aqui.
 
-## 🧩 15. Modularização do código C — evolução da manutenção
+## 🧩 14. Modularização do código C — evolução da manutenção
 
 Após a implementação das funcionalidades do Problema 3, o `game.c` cresceu e passou a concentrar a lógica do jogo, a renderização, o ranking e o monitoramento. Foi criada uma **versão modularizada** , para facilitar a localização e manutenção das rotinas sem introduzir mudanças deliberadas na jogabilidade.
 
@@ -563,7 +545,7 @@ O `Makefile` foi adaptado à nova organização. O pacote modularizado informa q
 
 **Roteiro de regressão recomendado:** comparar, entre a versão monolítica e a modularizada, inicialização da GPU, menus/dificuldade, controles simultâneos, movimento e scroll, armas e munição, coleta, progressão das cinco waves, Boss, pausas, telas GAME OVER/VITÓRIA, ranking persistente e `--debug`; observar flicker, travamentos e tempo de quadro.
 
-### 17 Erros, ajustes e soluções ao longo da integração
+### 15 Erros, ajustes e soluções ao longo da integração
 
 - **Limite da ROM de sprites (256 tiles):** para incluir os quatro ícones de consumíveis, foram reaproveitados grupos liberados ao reduzir quadros de animação do lança-granadas e da explosão. Os quadrantes não utilizados ficaram transparentes.
 - **Itens provisórios:** inicialmente eram retângulos coloridos; posteriormente passaram a usar sprites com tile e paleta específicos. A simulação visual dessa etapa foi relatada como satisfatória.
@@ -572,7 +554,7 @@ O `Makefile` foi adaptado à nova organização. O pacote modularizado informa q
 - **Compatibilidade entre ROM, paleta e código:** houve identificação de duas versões de arquivo MIF com pixels divergentes; a integração exige manter um conjunto consistente de assets e código antes de sintetizar.
 - **Sobreposição de sprites:** a validação intermediária alerta que o motor tinha limite de comparação de sprites por pixel; a integração foi feita corrigindo a comparação dos sprites pelo seu ID.
 
-### 17.1 Matriz de evidências
+### 15.1 Matriz de evidências
 
 | Verificação | Resultado documentado | Ambiente / limite |
 |---|---|---|
@@ -582,7 +564,7 @@ O `Makefile` foi adaptado à nova organização. O pacote modularizado informa q
 | Consistência entre dois MIFs candidatos | **Alerta/falha de equivalência:** identificados 1.167 bytes de pixels diferentes. | Foi selecionado um conjunto consistente para aquela revisão;|
 | Modularização C | **Passou:** verificação sintática informada no README da modularização. | Compilação ARM completa e teste de regressão na placa pendentes. |
 
-### 19. Requisitos funcionais e arquitetura (itens 3.1, 3.2 e 4.3)
+### 16. Requisitos funcionais e arquitetura (itens 3.1, 3.2 e 4.3)
 **Legenda:** **Implementado/documentado** = código ou arquitetura identificados, sem necessariamente haver teste físico individual; **Parcial / a validar** = há solução, mas falta requisito, medição ou evidência; **Não comprovado** = não foram fornecidos registros suficientes; **Atendido em simulação** = há registro de teste em ambiente simulado, não necessariamente na DE1-SoC.
 
 | Requisito do enunciado | Situação | Evidência, lacuna ou observação |
@@ -601,7 +583,7 @@ O `Makefile` foi adaptado à nova organização. O pacote modularizado informa q
 | Resposta às entradas em **até 100 ms** | **Não comprovado** | Não há medição ponta a ponta entre evento USB e efeito observável; FPS/`Quadros(ms)` não equivalem a latência de entrada. |
 | Imagem estável, sem perda de sincronismo | **Implementado** | FIFO, VBlank, bancos duplos e testbenches dão suporte à estabilidade. |
 
-### 19.1 Ambiente de execução e restrições (item 4.1)
+### 16.1 Ambiente de execução e restrições (item 4.1)
 
 | Requisito | Situação | Evidência, lacuna ou observação |
 |---|---|---|
@@ -612,7 +594,7 @@ O `Makefile` foi adaptado à nova organização. O pacote modularizado informa q
 | Sem desenho pixel a pixel diretamente pela CPU | **Parcial / verificar interpretação da API** | A cena é apresentada pelo coprocessador; há **upload de imagens RLE para o framebuffer via comandos do driver**, carregamento de recurso gráfico feito pela API, não escrita direta em registradores ou framebuffer pela aplicação. |
 | Preservação da compatibilidade com a ISA do Problema 2 | **Parcial / a validar** | Foi necessário fazer extensões de ISA (engine 6 e engine 8), havia espaço para realizar caso fosse preciso. |
 
-### 19.2 Driver Assembly ARM (item 4.2)
+### 16.2 Driver Assembly ARM (item 4.2)
 
 | Requisito | Situação | Evidência, lacuna ou observação |
 |---|---|---|
@@ -635,7 +617,7 @@ O `Makefile` foi adaptado à nova organização. O pacote modularizado informa q
 
 Os quatro resultados são testes de comportamento da **aplicação**, e não testes de comandos malformados enviados diretamente ao driver Assembly ou ao coprocessador.
 
-### 20. Identificação do hardware e ambiente de testes
+### 17. Identificação do hardware e ambiente de testes
 
 - **Plataforma:** Terasic **DE1-SoC**, com HPS ARM executando Linux e FPGA para geração de vídeo VGA.
 - **Resolução lógica do jogo:** 320 × 240 pixels.
@@ -644,7 +626,7 @@ Os quatro resultados são testes de comportamento da **aplicação**, e não tes
 - **Recursos gráficos:** sprites, tiles, polígonos, paleta, framebuffer, bancos duplos e sincronização no VBlank, conforme revisão do projeto.
 - **Modelo da FPGA, versão do Quartus, configuração do Platform Designer, versão do kernel Linux e compilador ARM:** Placas e Quartus disponiveis e encontradas no Laboratório - LEDS.
 
-### 20.1 Procedimentos de teste e automação
+### 17.1 Procedimentos de teste e automação
 
 **Simulações Verilog:** executar os testbenches citados na seção 13 (`tb_sprite.v`, `tb_async_fifo.v`, `tb_mvp.v`, `tb_latency.v`, `tb_raster_bank.v` e `tb_bg_bank.v`) com o simulador e os arquivos RTL da revisão final. Arquivar comando de execução, versão do simulador, log, resultado e forma de onda dos casos com falha. Os registros históricos de aprovação/reprovação estão na seção 13; **não presumir** que todos foram reexecutados após mudanças posteriores.
 
@@ -653,7 +635,7 @@ Os quatro resultados são testes de comportamento da **aplicação**, e não tes
 **Compilação e execução na placa:** executar `make clean && make CC=gcc` e `./jogo --debug` (ou com permissões apropriadas). Capturar saída de compilação, inicialização, entrada simultânea, partida completa, pausa, reinício, vitória/derrota e ranking. Para a versão modularizada, repetir os mesmos testes como **regressão**.
 
 
-### 20.2 Desempenho: métricas, interpretação e gargalos
+### 17.2 Desempenho: métricas, interpretação e gargalos
 
 | Métrica exigida | Instrumentação disponível | Situação da medição |
 |---|---|---|
@@ -669,14 +651,14 @@ Os quatro resultados são testes de comportamento da **aplicação**, e não tes
 
 **Melhorias possíveis:** telemetria de status e latência de comandos; medir uso de CPU por processo; capturar logs de FPS com estatísticas por wave; instrumentar evento de entrada até apresentação no VGA; ampliar a cobertura de sobreposição de sprites; testes automatizados de regressão na revisão modularizada; 
 
-### 20.3 Pendências para declarar conformidade integral
+### 17.3 Pendências para declarar conformidade integral
 
 
-## 🧪 21. Evidências reproduzíveis — FIFO e modelo de timeout (17/11/2026)
+## 🧪 18. Evidências reproduzíveis — FIFO e modelo de timeout (17/11/2026)
 
 Esta seção reúne os **testes efetivamente executados em casa**, no **ModelSim Intel FPGA Edition 10.5b**, e as capturas da janela *Transcript*. Os arquivos de simulação ficam em [`tests/modelsim/`](tests/modelsim/) e os prints em [`docs/evidencias/`](docs/evidencias/). 
 
-### 21.1 FIFO assíncrona — `tb_fifo_cheia.v`
+### 18.1 FIFO assíncrona — `tb_fifo_cheia.v`
 
 **Resultado: PASSOU.** A compilação de `async_fifo.v` e `tb_fifo_cheia.v` apresentou **0 erros e 0 avisos**. O Transcript registrou: FIFO cheia após 16 escritas (`wfull=1`); escrita adicional bloqueada; FIFO vazia após 16 leituras; e liberação de espaço. A simulação terminou em **2040 ns**, com `RESULTADO FINAL: PASSOU`. O `$finish` encerrou normalmente o testbench.
 
@@ -693,7 +675,7 @@ vsim work.tb_fifo_cheia
 run -all
 ```
 
-### 21.2 Modelo comportamental de timeout — `tb_timeout_driver.v`
+### 18.2 Modelo comportamental de timeout — `tb_timeout_driver.v`
 
 **Resultado: PASSOU (modelo).** Compilação com **0 erros e 0 avisos**. O Transcript confirma quatro cenários: FIFO livre → envio e retorno `0`; FIFO inicialmente cheia, depois liberada → envio; FIFO permanentemente cheia → retorno `-1` sem escrita; ponte não mapeada → retorno `-1` sem escrita. A simulação terminou em **120 ns**, com `RESULTADO FINAL DO MODELO: PASSOU`.
 
@@ -712,7 +694,7 @@ run -all
 
 **Limite da evidência:** o segundo testbench **não executa instruções Assembly ARM**; simula a lógica de espera/timeout baseada no driver. Logo, a validação do `gpu_driver.s` real, dos retornos da API na DE1-SoC e da interação integrada com a FPGA **continua pendente**. Os tempos de 2040 ns e 120 ns são tempos de simulação, **não latências medidas na placa**.
 
-### 21.3 Arquivos para auditoria e reprodução
+### 18.3 Arquivos para auditoria e reprodução
 
 | Arquivo | Finalidade |
 |---|---|
@@ -727,11 +709,11 @@ run -all
 | `docs/evidencias/comparacao_jogo.png` | Comparação visual dos personagens e HUD (bugs × esperado) |
 
 
-## 🛠️ 22. Melhorias futuras — evolução do jogo e do projeto
+## 🛠️ 19. Melhorias futuras — evolução do jogo e do projeto
 
 As propostas abaixo são **de melhoria** identificadas a partir da implementação, dos testes e das exigências do PBL03.
 
-### 22.1 Prioridade alta — validação e confiabilidade
+### 19.1 Prioridade alta — validação e confiabilidade
 
 | Melhoria proposta | Motivação e ação sugerida | Critério de conclusão |
 |---|---|---|
@@ -739,13 +721,13 @@ As propostas abaixo são **de melhoria** identificadas a partir da implementaç�
 | **Medir latência real dos comandos ARM–FPGA** | Instrumentar envio, espera, confirmação e eventuais timeouts no driver real; diferenciar latência de comando e tempo por quadro. | Tabela de medições sob cargas distintas e logs reproduzíveis. |
 | **Validar comandos inválidos na API Assembly** | Testar IDs de sprite fora de `0..31`, parâmetros inválidos e respostas de erro, sem comprometer a versão funcional. O mascaramento de cinco bits não equivale à rejeição explícita. | Teste isolado e comportamento documentado (rejeição ou tratamento seguro). |
 
-### 23.2 Prioridade média — arquitetura e manutenção
+### 19.2 Prioridade média — arquitetura e manutenção
 
 - **Concluir a modularização em unidades independentes:** a primeira divisão organiza o código, mas ainda usa inclusão conjunta dos arquivos pela `main.c`. Evoluir para compilação separada de `.c`, cabeçalhos `.h`, interfaces públicas pequenas e dependências explícitas no `Makefile`, preservando o comportamento atual.
 - **Reduzir acoplamento e estado global:** concentrar dados de partida, jogador, inimigos e recursos em estruturas bem definidas, evitando acesso indiscriminado a variáveis internas.
 - **Ampliar testes automatizados:** criar testes de lógica para pontuação, progressão de waves, munição, desbloqueio de armas, colisões e ranking, além de scripts de regressão para o hardware.
 
-### 23.3 Prioridade opcional — experiência de jogo e apresentação
+### 19.3 Prioridade opcional — experiência de jogo e apresentação
 
 - **Aprimorar a interface:** avaliar indicadores de munição de reserva, avisos de recarga, feedback visual de dano e informações de wave/Boss, respeitando as limitações de texto e sprites da GPU.
 - **Variar inimigos e padrões de ataque:** estudar novos comportamentos e níveis de dificuldade sem exceder o orçamento de 32 slots OAM.
@@ -753,7 +735,7 @@ As propostas abaixo são **de melhoria** identificadas a partir da implementaç�
 - **Aprimorar persistência e usabilidade:** validar o ranking em reinícios, ausência de arquivo e falhas de escrita; tornar as mensagens de erro mais claras.
 - **Em versões futuras:** aprimorar HUD, animações, variedade de inimigos e recursos de jogabilidade, sempre respeitando o limite de sprites e a compatibilidade da ISA.
 
-## 🏁 24. Conclusão
+## 🏁 20. Conclusão
 
 A evolução do projeto resultou em um jogo de ação com integração entre software embarcado e lógica programável, controle por teclado/mouse, progressão por cinco waves, chefe final composto por múltiplos sprites, recursos de combate e coleta, telas completas de interface, pontuação persistente e acompanhamento básico de desempenho. O desenvolvimento também envolveu otimização de sprites, compatibilização de assets com o hardware e cuidados de sincronização na apresentação dos quadros.
 
