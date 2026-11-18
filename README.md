@@ -2,6 +2,12 @@
 
 # ☣️ BR-324: DEAD END
 
+### 🧟 Equipe de desenvolvimento
+
+**Autores:** Felipe Gomes e Caio Bruno  
+**Disciplina:** MI SD (Sistemas Digitais)  
+**Professor/Tutor:** Angelo Duarte
+
 **SOBREVIVA ÀS HORDAS · ENFRENTE O CHEFE · DOMINE O COPROCESSADOR**
 
 *Um jogo de sobrevivência 2D desenvolvido para a DE1-SoC, com ARM/Linux, driver Assembly e gráficos em FPGA.*
@@ -16,6 +22,11 @@
   <img alt="Boss final" src="https://img.shields.io/badge/AMEA%C3%87A-BOSS%20FINAL-b45309?style=flat-square&labelColor=202020" />
   <img alt="60 FPS informados" src="https://img.shields.io/badge/DESEMPENHO-60%20FPS-166534?style=flat-square&labelColor=202020" />
   <img alt="VGA 320 por 240" src="https://img.shields.io/badge/V%C3%8DDEO-VGA%20320x240-0369a1?style=flat-square&labelColor=202020" />
+</p>
+
+<p>
+  <img alt="Disciplina MI SD Sistemas Digitais" src="https://img.shields.io/badge/DISCIPLINA-MI%20SD%20%7C%20Sistemas%20Digitais-475569?style=flat-square&labelColor=202020" />
+  <img alt="Instituição UEFS" src="https://img.shields.io/badge/INSTITUI%C3%87%C3%83O-UEFS-166534?style=flat-square&labelColor=202020" />
 </p>
 
 **[☣️ O Surto](#-1-visão-geral-e-objetivo) · [🔫 Arsenal](#-3-organização-do-software-e-do-hardware) · [🎒 Instalação](#-101-tutorial-para-baixar-compilar-e-executar-o-jogo-na-de1-soc) · [🧪 Testes](#-22-evidências-reproduzíveis-dos-testes-de-fifo-e-timeout)**
@@ -796,11 +807,63 @@ run -all
 
 **Rastreabilidade:** ambos os resultados foram relatados e evidenciados pelo grupo em 17/11/2026. Os testes são independentes da demonstração presencial exigida pelo PBL03. A nota sobre o acelerômetro permanece isolada na seção 21.
 
-## 🏁 23. Conclusão
+## 🛠️ 23. Melhorias futuras — evolução do jogo e do projeto
+
+As propostas abaixo são **oportunidades de melhoria** identificadas a partir da implementação, dos testes e das exigências do PBL03. Não devem ser interpretadas como funcionalidades já entregues nem, necessariamente, como defeitos observados. A ordem sugerida prioriza primeiro a confiabilidade da entrega e depois a evolução do produto.
+
+### 23.1 Prioridade alta — validação e confiabilidade
+
+| Melhoria proposta | Motivação e ação sugerida | Critério de conclusão |
+|---|---|---|
+| **Validar a versão modularizada na DE1-SoC** | Compilar a versão reorganizada e repetir os testes da versão monolítica: movimentação, tiros, colisões, cinco waves, Boss, telas finais, ranking e modo debug. | Compilação ARM e roteiro de regressão executados na placa, com resultados registrados. |
+| **Medir a latência de entrada** | Instrumentar o intervalo entre evento de teclado/mouse e atualização observável, preferencialmente incluindo a apresentação no VGA. | Evidências quantitativas de atendimento ao limite de **100 ms** exigido pelo enunciado. |
+| **Medir latência real dos comandos ARM–FPGA** | Instrumentar envio, espera, confirmação e eventuais timeouts no driver real; diferenciar latência de comando e tempo por quadro. | Tabela de medições sob cargas distintas e logs reproduzíveis. |
+| **Validar comandos inválidos na API Assembly** | Testar IDs de sprite fora de `0..31`, parâmetros inválidos e respostas de erro, sem comprometer a versão funcional. O mascaramento de cinco bits não equivale à rejeição explícita. | Teste isolado e comportamento documentado (rejeição ou tratamento seguro). |
+| **Revisar sincronização e carga gráfica** | Testar cenas com múltiplos sprites sobrepostos, diferentes quantidades de inimigos e trocas de tela; observar flicker e estabilidade do VGA. | Roteiro de testes em hardware, capturas e resultados por cenário. |
+| **Congelar uma versão de entrega reproduzível** | Conferir correspondência entre fontes C/Assembly, MIF, Quartus, bitstream e arquivos do repositório. | Versão/tag identificada, lista de arquivos e instruções completas de reprodução. |
+
+**Evidências já disponíveis:** o testbench da FIFO e o **modelo comportamental** de timeout passaram no ModelSim; o grupo relatou **60 FPS (~16,6 ms por quadro)** e quatro testes funcionais de entradas/ações inválidas aprovados na placa. Essas evidências **não substituem** as medições de latência real nem o teste da rotina Assembly executada no ARM.
+
+### 23.2 Prioridade média — arquitetura e manutenção
+
+- **Concluir a modularização em unidades independentes:** a primeira divisão organiza o código, mas ainda usa inclusão conjunta dos arquivos pela `main.c`. Evoluir para compilação separada de `.c`, cabeçalhos `.h`, interfaces públicas pequenas e dependências explícitas no `Makefile`, preservando o comportamento atual.
+- **Reduzir acoplamento e estado global:** concentrar dados de partida, jogador, inimigos e recursos em estruturas bem definidas, evitando acesso indiscriminado a variáveis internas.
+- **Ampliar testes automatizados:** criar testes de lógica para pontuação, progressão de waves, munição, desbloqueio de armas, colisões e ranking, além de scripts de regressão para o hardware.
+- **Documentar integralmente a API do driver:** registrar funções, argumentos, limites, códigos de retorno, sincronização e exemplos de uso, inclusive os comandos de framebuffer.
+- **Melhorar a instrumentação de desempenho:** registrar FPS mínimo/médio, tempo por quadro, uso de CPU do processo, carga de sprites e contadores de falha/timeout; distinguir métricas estimadas de telemetria real da FPGA.
+
+### 23.3 Prioridade opcional — experiência de jogo e apresentação
+
+- **Aprimorar a interface:** avaliar indicadores de munição de reserva, avisos de recarga, feedback visual de dano e informações de wave/Boss, respeitando as limitações de texto e sprites da GPU.
+- **Variar inimigos e padrões de ataque:** estudar novos comportamentos e níveis de dificuldade sem exceder o orçamento de 32 slots OAM.
+- **Melhorar animações e efeitos:** adicionar transições ou efeitos apenas após medir o custo em tiles, paleta, sprites e desempenho.
+- **Aprimorar persistência e usabilidade:** validar o ranking em reinícios, ausência de arquivo e falhas de escrita; tornar as mensagens de erro mais claras.
+- **Adicionar evidências de demonstração:** imagens do jogo efetivamente rodando no VGA e logs de sessões completas, distinguindo-as das comparações ilustrativas e simulações.
+
+### 23.4 Sequência recomendada
+
+1. **Antes da avaliação:** compilar/testar a versão modularizada, conferir Quartus/bitstream, executar a demonstração completa e registrar medições exigidas pelo PBL03.
+2. **Depois da estabilização:** validar o tratamento de parâmetros inválidos no Assembly e ampliar a suíte de testes automatizados.
+3. **Em versões futuras:** aprimorar HUD, animações, variedade de inimigos e recursos de jogabilidade, sempre respeitando o limite de sprites e a compatibilidade da ISA.
+
+A referência ao **acelerômetro** permanece exclusivamente na **Seção 21**, conforme o esclarecimento relatado pelo grupo, e não integra esta lista de melhorias.
+
+## 🏁 24. Conclusão
 
 A evolução do projeto resultou em um jogo de ação com integração entre software embarcado e lógica programável, controle por teclado/mouse, progressão por cinco waves, chefe final composto por múltiplos sprites, recursos de combate e coleta, telas completas de interface, pontuação persistente e acompanhamento básico de desempenho. O desenvolvimento também envolveu otimização de sprites, compatibilização de assets com o hardware e cuidados de sincronização na apresentação dos quadros.
 
 Para a entrega, recomenda-se disponibilizar **este README**, o **código-fonte correspondente à versão GAME OVER com pontuação**, o **projeto Quartus/bitstream efetivamente utilizado**, os **arquivos MIF**, o **Makefile** e **evidências reais de teste**. Esses materiais permitem reproduzir e avaliar tanto a dinâmica do jogo quanto a integração com o coprocessador gráfico.
+
+---
+
+## 👥 25. Sobreviventes — equipe e orientação
+
+| Papel | Nome |
+|---|---|
+| **Autores / Desenvolvedores** | **Felipe Gomes** e **Caio Bruno** |
+| **Disciplina** | **MI SD (Sistemas Digitais)** |
+| **Professor/Tutor** | **Angelo Duarte** |
+| **Instituição** | **UEFS** |
 
 ---
 
