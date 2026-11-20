@@ -564,17 +564,9 @@ Após a implementação das funcionalidades do Problema 3, o `game.c` cresceu e 
 
 ## 📋 18. Requisitos do PBL03
 
+**Legenda:** **Implementado** = código ou arquitetura identificados, sem necessariamente haver teste físico individual; **Parcial / a validar** = há solução, mas falta requisito, medição ou evidência; **Não comprovado** = não foram fornecidos registros suficientes; **Atendido em simulação** = há registro de teste em ambiente simulado, não necessariamente na DE1-SoC.
+
 ### 18.1 Requisitos funcionais e arquitetura (itens 3.1, 3.2 e 4.3)
-
-**Legenda:** 
-
-**Implementado** = código ou arquitetura identificados, sem necessariamente haver teste físico individual;
-
-**Parcial / a validar** = há solução, mas falta requisito, medição ou evidência;
-
-**Não comprovado** = não foram fornecidos registros suficientes;
-
-**Atendido em simulação** = há registro de teste em ambiente simulado, não necessariamente na DE1-SoC.
 
 | Requisito do enunciado | Situação | Evidência, lacuna ou observação |
 |---|---|---|
