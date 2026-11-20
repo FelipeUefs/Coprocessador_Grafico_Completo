@@ -23,6 +23,14 @@
 #define LOG_H       240
 
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+static double pending_event_time = 0.0;
+static double frame_event_time = 0.0;
+static double input_clock_now(void) {
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return (double)t.tv_sec + (double)t.tv_nsec / 1e9;
+}
+
 
 /* estado compartilhado: escrito pela thread de entrada, lido pelo laço principal */
 static float cur_x = LOG_W / 2, cur_y = LOG_H / 2;
@@ -39,6 +47,15 @@ static float clampf(float v, float lo, float hi) { return v < lo ? lo : (v > hi 
 /* chamado com o mutex travado */
 static void handle_event(const struct input_event *e)
 {
+    /* Registra apenas eventos de entrada relevantes para o jogo. */
+    int relevant = (e->type == EV_REL && (e->code == REL_X || e->code == REL_Y)) ||
+        (e->type == EV_KEY && (e->code == KEY_A || e->code == KEY_LEFT ||
+        e->code == KEY_D || e->code == KEY_RIGHT || e->code == KEY_W ||
+        e->code == KEY_SPACE || e->code == KEY_UP || e->code == KEY_DOWN ||
+        e->code == KEY_ENTER || e->code == KEY_R || e->code == KEY_1 ||
+        e->code == KEY_2 || e->code == KEY_P || e->code == KEY_F5 ||
+        e->code == BTN_LEFT));
+    if (relevant && pending_event_time == 0.0) pending_event_time = input_clock_now();
     if (e->type == EV_REL) {
         if (e->code == REL_X) cur_x = clampf(cur_x + e->value * MOUSE_SENS, 0, LOG_W - 1);
         if (e->code == REL_Y) cur_y = clampf(cur_y + e->value * MOUSE_SENS, 0, LOG_H - 1);
@@ -129,6 +146,8 @@ void platform_init(void)
 void platform_poll_input(input_t *in)
 {
     pthread_mutex_lock(&lock);
+    frame_event_time = pending_event_time;
+    pending_event_time = 0.0;
     in->left       = held_left;
     in->right      = held_right;
     in->jump       = held_jump;
@@ -151,3 +170,6 @@ void platform_wait_frame(void)
     if (next_frame.tv_nsec >= 1000000000L) { next_frame.tv_nsec -= 1000000000L; next_frame.tv_sec++; }
     clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &next_frame, NULL);
 }
+
+/* Leitura apenas pelo loop principal, depois de platform_poll_input(). */
+double platform_input_event_time(void) { return frame_event_time; }
