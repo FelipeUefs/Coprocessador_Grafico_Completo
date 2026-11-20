@@ -15,6 +15,8 @@ typedef struct {
 
 void platform_init(void);
 void platform_poll_input(input_t *in);
+/* Timestamp do evento evdev mais recente consumido no quadro; 0 = sem evento. */
+double platform_input_event_time(void);
 void platform_wait_frame(void);   /* bloqueia ate o proximo quadro (~60 Hz) */
 
 #endif
