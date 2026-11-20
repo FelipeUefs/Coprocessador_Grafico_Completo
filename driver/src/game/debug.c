@@ -36,32 +36,43 @@ static long debug_rss_kb(void)
     return kb;
 }
 
-static void debug_print(double fps, double cpu)
+/* Contadores incrementados pelo caminho real de escrita MMIO no Assembly. */
+extern unsigned int gpu_debug_cmd_ok;
+extern unsigned int gpu_debug_timeout;
+extern unsigned int gpu_debug_unmapped;
+extern unsigned int gpu_debug_fifo_wait;
+
+static const char *debug_state_name(GameState s)
 {
-    int enemies = 0, pickups_on = 0, boss_hp = -1, boss_state = -1;
-    int sprites = 1; /* jogador; estimativa de OAM visivel */
-    for (int i = 0; i < MAX_ZOMBIES; ++i) {
-        if (!zom[i].alive) continue;
-        ++enemies;
-        if (zom[i].is_boss) {
-            boss_hp = zom[i].hp;
-            boss_state = zom[i].state;
-            sprites += 9;
-        } else {
-            ++sprites;
-        }
+    switch (s) {
+        case MENU: return "MENU";
+        case PLAYING: return "EXECUTANDO";
+        case PAUSED: return "PAUSADO";
+        case GAME_OVER: return "GAME_OVER";
+        case VICTORY: return "VITORIA";
+        case EXIT_GAME: return "SAINDO";
+        default: return "DESCONHECIDO";
     }
-    for (int i = 0; i < MAX_PICKUPS; ++i) {
-        if (pickups[i].active) ++pickups_on;
-    }
-    sprites += pickups_on + (grenade_active != 0) + (explosion_t > 0) + 1; /* HUD */
-    fprintf(stderr,
-        "[DEBUG] FPS=%.1f CPU(total)=%.1f%% RSS=%ldKB "
-        "wave=%d/%d inimigos=%d sprites(estim.)=%d/32 "
-        "boss_hp=%d boss_estado=%d Quadros(ms)=%.2f estado_jogo=%d "
-        "FPGA=GPU_inicializada_sem_telemetria\n",
-        fps, cpu, debug_rss_kb(), wave_num, WAVE_MAX, enemies,
-        sprites, boss_hp, boss_state, fps > 0.0 ? 1000.0 / fps : 0.0, (int)state);
-    fflush(stderr);
 }
 
+static void debug_print(double fps, double cpu, double latency_sum_ms,
+                        double latency_max_ms, unsigned latency_samples,
+                        unsigned latency_over_100)
+{
+    /* O status bit 0 indica FIFO cheia somente no instante desta leitura. */
+    unsigned status = gpu_read_status();
+    fprintf(stderr,
+        "[DEBUG] FPS=%.1f Quadro(ms)=%.2f CPU(total)=%.1f%% RSS=%ldKB "
+        "estado=%s FIFO=%s comandos_aceitos=%u espera_fifo(polls)=%u "
+        "timeout=%u mmio_sem_mapa=%u\n",
+        fps, fps > 0.0 ? 1000.0 / fps : 0.0, cpu, debug_rss_kb(),
+        debug_state_name(state), (status & 1u) ? "CHEIA" : "DISPONIVEL",
+        gpu_debug_cmd_ok, gpu_debug_fifo_wait,
+        gpu_debug_timeout, gpu_debug_unmapped);
+    if (latency_samples)
+        fprintf(stderr, "[DEBUG] Entrada->commit(ms): media=%.2f | max=%.2f | acima_100ms=%u | amostras=%u\n",
+                latency_sum_ms / latency_samples, latency_max_ms, latency_over_100, latency_samples);
+    else
+        fprintf(stderr, "[DEBUG] Entrada->commit(ms): sem eventos na janela\n");
+    fflush(stderr);
+}
