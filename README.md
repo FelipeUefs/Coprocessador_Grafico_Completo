@@ -520,18 +520,6 @@ O pacote `PBL03_Testes_Flicker.zip` inclui `test_render.c`, `run_tests.sh` e `re
 
 O resultado mostra que a rotina reescrevia os slots gráficos por quadro, mesmo quando a quantidade de sprites ativos mudava. O plano de ensaio físico recomendava testar `MAX_ZOMBIES=1`, `2`, `4` e `8`, caminhando, pulando, atirando, recarregando e observando scroll. 
 
-### 14.3 Resumo dos erros de construção e resolução
-
-1. **Coordenadas erradas no driver:** corrigido o layout de bits de X/Y, alinhando comandos C/Assembly ao decodificador Verilog.
-2. **Transparência incorreta:** adicionada consulta ao texel antes de definir qual sprite fica visível.
-3. **Recorte de sprites na borda:** introduzida interpretação de X negativo no intervalo suportado.
-4. **Possível espera infinita por FIFO:** acrescentado timeout no envio de comandos.
-5. **Risco de comandos perdidos entre clocks:** introduzidos FIFO assíncrona e handshake com back-pressure.
-6. **Camadas desalinhadas:** compensadas as latências distintas do pipeline gráfico.
-7. **Atualizações visíveis no meio do quadro:** incorporados bancos duplos e commit no VBlank.
-8. **Compatibilidade dos arquivos do jogo:** versões de `game.c`, driver, `motor_sprite.v`, `.mif` e paleta precisam ser mantidas em conjunto.
-
-
 ## ⚠️ 15. Limitações e cuidados técnicos
 
 1. **Orçamento gráfico:** até 32 sprites por banco; cenas densas exigem cuidado com alocação e atualização de OAM.
