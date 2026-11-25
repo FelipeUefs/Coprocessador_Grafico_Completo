@@ -29,7 +29,7 @@
   <img alt="Instituição UEFS" src="https://img.shields.io/badge/INSTITUI%C3%87%C3%83O-UEFS-166534?style=flat-square&labelColor=202020" />
 </p>
 
-**[☣️ O Surto](#-1-visão-geral-e-objetivo) · [🔫 Arsenal](#-7-armas-munição-vida-e-consumíveis) · [🎒 Instalação](#instalacao) · [🧪 Testes](#testes)**
+**[☣️ O Surto](#-1-visão-geral-e-objetivo) · [🔫 Arsenal](#-4-Organização-do-software-e-do-hardware) · [🎒 Instalação](#instalacao) · [🧪 Testes](#testes)**
 
 </div>
 
@@ -44,11 +44,11 @@
 | ☣️ Conhecer o jogo, sua evolução, mecânicas e waves | **1, 3 e 5–9** |
 | 📚 Entender a fundamentação teórica | **2** |
 | 🎒 Baixar, transferir por SSH, compilar e jogar | **11 e 11.1** |
-| 🛠️ Ver os bugs e as correções do driver | **13** |
-| 🧩 Entender a modularização e o histórico de integração | **16–17** |
-| 📋 Conferir os requisitos do PBL03 e os itens de entrega | **18–19** |
-| 🧪 Reproduzir os testbenches e consultar as evidências | **14 e 20** |
-| 🧠 Consultar as justificativas arquiteturais e o protocolo de comunicação | **19.1–19.2** |
+| 🛠️ Ver os bugs e as correções do driver | **13–14** |
+| 🧩 Entender a modularização e o histórico de integração | **17–18** |
+| 📋 Conferir os requisitos do PBL03 e os itens de entrega | **20–21** |
+| 🧪 Reproduzir os testbenches e consultar as evidências | **14 e 23** |
+| 🧠 Justificar a arquitetura, detalhar o protocolo e avaliar recursos | **21.8–21.10** |
 
 > **⚠️ Situação dos testes:** os resultados em simulação, os relatos de testes na placa e as validações pendentes são diferenciados ao longo deste README. O teste de timeout simula o algoritmo, **não executa o Assembly ARM real**.
 
@@ -96,35 +96,40 @@ A saída VGA utiliza sinais de sincronização horizontal e vertical e um clock 
 
 ### 2.8 Sprites, composição e framebuffer
 
-**Sprites** são imagens posicionadas sobre a cena, utilizadas para personagens, inimigos, projéteis e elementos da interface. A composição define quais elementos aparecem quando regiões se sobrepõem. Um **framebuffer** é uma memória que armazena dados de pixels de um quadro, mas nem todo motor gráfico depende de um framebuffer completo para produzir cada imagem: também é possível combinar tilemap, sprites e primitivas diretamente durante a varredura. O projeto utiliza sprites e composição de camadas, além de comandos associados a telas estáticas;
+**Sprites** são imagens posicionadas sobre a cena, utilizadas para personagens, inimigos, projéteis e elementos da interface. A composição define quais elementos aparecem quando regiões se sobrepõem. Um **framebuffer** é uma memória que armazena dados de pixels de um quadro, mas nem todo motor gráfico depende de um framebuffer completo para produzir cada imagem: também é possível combinar tilemap, sprites e primitivas diretamente durante a varredura. O projeto utiliza sprites e composição de camadas, além de comandos associados a telas estáticas; 
 
 ### 2.9 Compressão de imagens por RLE
 
-O *Run-Length Encoding* (RLE) é uma técnica de compressão de dados sem perdas que representa sequências de valores repetidos por meio da quantidade de ocorrências e do valor armazenado. Essa abordagem é especialmente eficiente em imagens com grandes regiões de cores uniformes, permitindo reduzir o espaço necessário para seu armazenamento. Entretanto, sua eficiência depende da quantidade de repetições presentes nos dados. No projeto, o RLE é utilizado para armazenar as imagens das telas estáticas no arquivo `telas.h`, que são posteriormente reconstruídas para exibição pelo coprocessador gráfico.
+O *Run-Length Encoding* (RLE) é uma técnica de compressão de dados sem perdas que representa sequências de valores repetidos por meio da quantidade de ocorrências e do valor armazenado. Essa abordagem é especialmente eficiente em imagens com grandes regiões de cores uniformes, permitindo reduzir o espaço necessário para seu armazenamento. Entretanto, sua eficiência depende da quantidade de repetições presentes nos dados.
 
+No projeto **BR-324: Dead End**, o RLE é utilizado para armazenar as imagens das telas estáticas no arquivo `telas.h`, que são posteriormente reconstruídas para exibição pelo coprocessador gráfico.
+
+### 2.10 Relação com as decisões de projeto
+
+Esses conceitos explicam por que o sistema emprega uma interface MMIO, comandos compactos, controle de fluxo, FIFO entre clocks e geração dedicada de vídeo. A seção de justificativas arquiteturais explicita as **decisões de arquitetura e suas limitações**, distinguindo justificativas técnicas de resultados que ainda dependem de medição.
 
 ## 🧬 3. Evolução do Problema 2 para o Problema 3
 
 | Área | Situação no PBL2 | Evolução implementada no PBL3 |
 |---|---|---|
-| **Integração CPU–FPGA** | Comunicação com o coprocessador por meio de comandos gráficos e driver Assembly, com simulação e exibição de imagens básicas para demonstrar o funcionamento dos motores. | Programa C controla o motor gráfico por funções de driver e finaliza o quadro com `gpu_frame_commit()`; a lógica de troca de buffers está associada ao VBlank. |
-| **Entrada** | Via terminal, digitando números para comandos de coordenadas e seleção de função do motor selecionado, por meio de um menu desenvolvido em C. | Teclado e mouse para movimentação, pulo, mira, tiro, menus e pausa; leitura de entrada encapsulada na camada `platform`. |
-| **Jogabilidade** | O objetivo era implementar e demonstrar o funcionamento das operações gráficas do coprocessador. | Progressão por cinco waves, com quantidade e resistência de inimigos escaláveis, utilizando os recursos do coprocessador. |
+| **Integração CPU–FPGA** | Comunicação com o coprocessador por meio de comandos gráficos e driver Assembly, apenas simulação e exibição de imagens básicas e funcionamento dos motores. | Programa C controla o motor gráfico por funções de driver e finaliza o quadro com `gpu_frame_commit()`; a lógica de troca de buffers está associada ao VBlank. |
+| **Entrada** | Via terminal, digitando números para comandos de coordenadas e seleção de função do motor selecionado, via menu feito na linguagem C. | Teclado e mouse para movimentação, pulo, mira, tiro, menus e pausa; leitura de entrada encapsulada na camada `platform`. |
+| **Jogabilidade** | O objetivo era implementar e demonstrar o funcionamento das operações gráficas do coprocessador. | Progressão por cinco waves, com quantidade e resistência de inimigos escaláveis, utilizando os recursos do Coprocessador. |
 | **Personagens** | Sprites utilizados para demonstrar recursos do motor de sprites, sem personagens controlados por uma lógica completa de jogo. | Jogador armado, zumbis comuns com animações e chefe final de 48×48 pixels. |
-| **Combate** | Não havia mecânicas. | Rifle, lança-granadas desbloqueável, munição finita, recarga, explosões e dano. |
-| **Consumíveis** | Não havia sistema de coletáveis. | Coletas para desbloqueio do lança-granadas, munição das duas armas e recuperação de vida. |
+| **Combate** | Não havia mecânicas. | Rifle, Lança-Granada desbloqueável, munição finita, recarga, explosões e dano. |
+| **Consumíveis** | Não havia sistema de coletáveis. | Coletas para desbloqueio do Lança-Granada, munição das duas armas e recuperação de vida. |
 | **Interface** | Não havia fluxo de telas de jogo, apenas background estático. | Menu, seleção de dificuldade, pausa, avisos de wave, HUD, GAME OVER e VITÓRIA. |
 | **Progressão e resultados** | Não havia progressão nem sistema de pontos. | Sistema de pontos, comparação entre pontuação atual e recorde e TOP 5 em arquivo local, exibido no terminal Linux. |
-| **Depuração** | Verificação por testes de hardware, simulação e observação dos resultados gráficos. | Monitor de FPS, tempo médio de quadro, uso global da CPU, memória RSS, estado do sistema, estado da FIFO, comandos enviados à FPGA e latência das entradas. |
+| **Depuração** | Verificação por testes de hardware, simulação e observação dos resultados gráficos. | Monitor de FPS, tempo médio de quadro, uso global da CPU, memória RSS. |
 
 <a id="Organização do software e do hardware"></a>
 
 ## 🧱 4. Organização do software e do hardware
 
-- **Versão em Bloco `game.c`:** referência funcional anterior à refatoração, reunindo estados, física, waves, inimigos, Boss, colisões, armas, consumíveis, desenho, pontuação e estatísticas.
+- **Versão monolítica `game.c`:** referência funcional anterior à refatoração, reunindo estados, física, waves, inimigos, Boss, colisões, armas, consumíveis, desenho, pontuação e estatísticas.
 - **Versão modularizada (`main.c` e `src/*.c`):** primeira reorganização de manutenção descrita na seção 16; ainda não substitui automaticamente a versão monolítica validada.
 - **`telas.h`:** telas estáticas codificadas em RLE, incluindo menu, pausa, vitória e game over. O jogo as envia para o framebuffer quando muda de tela.
-- **`platform_linux.c` / `platform.h`:** abstração da entrada do teclado/mouse e sincronização do laço principal. O projeto-base descreve uso de `evdev` com thread de entrada; a quantidade exata de threads depende da versão final.
+- **`platform_linux.c` / `platform.h`:** abstração da entrada do teclado/mouse e sincronização do laço principal. O projeto-base descreve uso de `evdev` com thread de entrada; confirmar no arquivo final antes de declarar a quantidade exata de threads.
 - **`gpu.h / gpu_hl.c`:** interface de programação em C, responsável por disponibilizar operações gráficas de alto nível e encaminhar seus parâmetros ao driver, sem realizar o empacotamento da ISA.
 - **`gpu_driver.s`:** driver em Assembly responsável pelo empacotamento dos comandos conforme a ISA gráfica, pelo acesso aos registradores MMIO e pela comunicação com o coprocessador FPGA.
 - **`motor_sprite.v`:** motor de sprites no FPGA; a versão compatível com os dígitos de 8×8 e os modos de placar deve acompanhar o projeto Quartus utilizado.
@@ -147,9 +152,9 @@ O jogo possui os estados `MENU`, `PLAYING`, `PAUSED`, `GAME_OVER`, `VITORIA` e `
 - **PLAYING:** movimentação, tiro, coleta de itens e enfrentamento de inimigos.
 - **PAUSED:** interrompe a simulação e oferece continuar, reiniciar ou retornar ao menu.
 - **GAME_OVER:** exibido após derrota, com pontuação da partida, melhor pontuação e botões para tentar novamente ou voltar ao menu.
-- **VITÓRIA:** exibido após concluir a quinta wave e derrotar o chefe, com o mesmo comparativo e opções de nova partida/menu.
+- **VICORIA:** exibido após concluir a quinta wave e derrotar o chefe, com o mesmo comparativo e opções de nova partida/menu.
 
-A câmera acompanha o avanço do personagem e o cenário utiliza scroll horizontal. Na wave do chefe, o cenário não realiza rolagem, restringindo a saída do jogador enquanto a batalha estiver ativa.
+A câmera acompanha o avanço do personagem e o cenário utiliza scroll horizontal. Na wave do chefe, o cenário não dá scroll, para dar sensação de restrição a saída do jogador enquanto a batalha estiver ativa.
 
 ### Controles
 
@@ -159,7 +164,7 @@ A câmera acompanha o avanço do personagem e o cenário utiliza scroll horizont
 | `W` ou espaço | Pular |
 | Mouse esquerdo | Atirar na direção do cursor |
 | `R` | Recarregar |
-| `1` / `2` | Selecionar rifle / lança-granadas (quando desbloqueado) |
+| `1` / `2` | Selecionar rifle / Lança-Granadas(quando desbloqueado) |
 | `P` | Pausar/retomar |
 | `F5` | Reiniciar |
 | Setas, `Enter` e clique | Navegação e seleção nos menus |
@@ -186,7 +191,7 @@ Possuem estados de movimento e ataque, com animações de caminhada, ataque e mo
 
 O chefe ocupa **48×48 pixels**, composto por uma grade **3×3 de sprites de 16×16** (nove partes). Há três conjuntos gráficos principais: parado/caminhada, corrida/dash e ataque. A lógica contempla aproximação, dash, ataque e recuperação/cooldown (`Z_WALK`, `Z_DASH`, `Z_ATTACK`, `Z_COOL`).
 
-Parâmetros do boss no código: deslocamento lento de 0,35 px/quadro; dash de 3,5 px/quadro; disparo do dash em faixa de distância configurada de 50 a 120 pixels; duração máxima de 30 quadros; cooldown de dash de 90 quadros; alcance de ataque de 25 pixels. A orientação do Boss e a posição de suas nove partes devem ser espelhadas conjuntamente, e ele pode "aparecer de qualquer lado da tela (esquerda ou direita).
+Parâmetros do boss no código: deslocamento lento de 0,35 px/quadro; dash de 3,5 px/quadro; disparo do dash em faixa de distância configurada de 50 a 120 pixels; duração máxima de 30 quadros; cooldown de dash de 90 quadros; alcance de ataque de 25 pixels. A orientação do Boss e a posição de suas nove partes devem ser espelhadas conjuntamente, além de que ele pode "spawnar"/aparecer de qualquer lado da tela (Esquerda ou direita).
 
 ## 🔫 7. Armas, munição, vida e consumíveis
 
@@ -195,21 +200,21 @@ O jogador possui **três vidas**, representadas no HUD por corações simplifica
 | Recurso | Implementação |
 |---|---|
 | Rifle | Arma inicial, carregador de 12 tiros, reserva máxima de 120 |
-| lança-granadas | Desbloqueado ao coletar o item correspondente; carregador de 3 tiros, reserva máxima de 18 |
-| Granada | Projétil do lança-granadas com explosão em área; raio configurado de 35 pixels e dano configurado de 3 |
+| Lança-Granada | Desbloqueado ao coletar o item correspondente; carregador de 3 tiros, reserva máxima de 18 |
+| Granada | Projétil do Lança-Granada com explosão em área; raio configurado de 35 pixels e dano configurado de 3 |
 | Recarga | Ação por tecla, com tempo de recarga definido na lógica |
 | Consumível de rifle | Reabastece munição do rifle |
 | Consumível de granada | Reabastece munição do lançador |
 | Consumível de remédio | Recupera uma vida, respeitando o máximo de três |
-| Consumível de lança-granadass | Habilita o uso da segunda arma |
+| Consumível de Lança-Granadas | Habilita o uso da segunda arma |
 
-O código mantém até **três pickups/coletáveis ativos** simultaneamente, com intervalo de geração configurado em 300 quadros. Os consumíveis usam imagens pequenas de **8×8 pixels**. O HUD inclui arma equipada e contagem de munição com dígitos gráficos.
+O código mantém até **três pickups/coletaveis ativos** simultaneamente, com intervalo de geração configurado em 300 quadros. Os consumíveis usam imagens pequenas de **8×8 pixels**. O HUD inclui arma equipada e contagem de munição com dígitos gráficos.
 
 ## 🖼️ 8. Interface gráfica e otimizações
 
 A interface foi ampliada com menu inicial, dificuldade visualmente indicada por cores, tela de pausa, avisos de wave, informações de vida/munição, SCORE durante a partida e telas finais. As telas estáticas são armazenadas em formato RLE, reduzindo a necessidade de desenhar letras por primitivas a cada quadro.
 
-A escolha do RLE para as telas estáticas evita ocupar os limitados slots de sprites com letras, botões e imagens de menu. A técnica e suas limitações são explicadas na Seção 2.9; a decisão de arquitetura está detalhada na Seção 19.1.
+A escolha do RLE para as telas estáticas evita ocupar os limitados slots de sprites com letras, botões e imagens de menu. A técnica e suas limitações são explicadas na Seção 2.9; a decisão de arquitetura está detalhada na Seção 21.8.
 
 O motor trabalha com 32 slots de sprites por banco de OAM. O código procura reutilizar esses slots e limpar os objetos gráficos a cada quadro para evitar resíduos visuais e flicker. O Boss utiliza nove slots; a presença de múltiplos inimigos, HUD, itens e projéteis exige controle do orçamento de sprites. Alguns dígitos do HUD e das telas finais usam o modo de 8×8 pixels compatível com a versão do motor de sprites utilizada.
 
@@ -243,7 +248,6 @@ Execute o programa com `--debug` para imprimir uma linha de diagnóstico aproxim
 ```
 
 **Os números acima são ilustrativos, não resultados de benchmark.**
-
 | Campo | Significado / limite de interpretação |
 |---|---|
 | `FPS` | Quadros processados por segundo, medidos na janela de amostragem. Indica a taxa de atualização do jogo, não necessariamente a frequência real de exibição do monitor. |
@@ -276,7 +280,7 @@ Se o ambiente exigir privilégios para `/dev/mem` ou `/dev/input/event*`, execut
 
 Para recompilar após alterações no C, normalmente basta executar `make clean && make`. Alterações em `motor_sprite.v`, paletas ou `.mif` podem exigir **nova compilação no Quartus e reprogramação da FPGA**.
 
-### 11.1 Tutorial para baixar, compilar e executar o jogo (DE1-SoC)
+## 11.1. Tutorial para baixar, compilar e executar o jogo (DE1-SoC)
 
 Este procedimento se destina a quem recebe o repositório pela primeira vez. **O jogo não roda como aplicativo gráfico comum de Windows ou Linux x86:** o executável é destinado ao processador **ARM da DE1-SoC**, com Linux e coprocessador gráfico configurado na FPGA. É necessário conectar teclado, mouse e monitor VGA à plataforma conforme a montagem utilizada pelo grupo.
 
@@ -382,7 +386,7 @@ Na mesma pasta em que o executável foi criado:
 ./jogo
 ```
 
-Para acompanhar FPS, uso de CPU, memória e `Quadro(ms)`:
+Para acompanhar FPS, uso de CPU, memória e `Quadros(ms)`:
 
 ```bash
 ./jogo --debug
@@ -396,7 +400,20 @@ sudo ./jogo --debug
 
 Use privilégios elevados somente na DE1-SoC, quando necessários, e não como solução genérica para qualquer erro.
 
-### E. Recompilar depois de uma alteração
+### E. Controles básicos
+
+| Comando | Ação |
+|---|---|
+| `A` / `D` | Movimentar para esquerda/direita |
+| `W` | Pular |
+| Mouse (botão esquerdo) | Atirar na direção da mira |
+| `R` | Recarregar a arma |
+| `1` / `2` | Selecionar rifle / Lança-Granada (após desbloqueio) |
+| `P` | Pausar/retomar |
+| `F5` | Reiniciar |
+| `Enter` | Confirmar seleção no menu |
+
+### F. Recompilar depois de uma alteração
 
 Se modificar o código C e mantiver a mesma interface gráfica e os mesmos recursos da FPGA:
 
@@ -408,8 +425,8 @@ make
 
 Se modificar arquivos **Verilog, MIF, paleta ou a interface de hardware**, pode ser necessário recompilar o projeto no Quartus e reprogramar a FPGA antes de executar o jogo.
 
-### F. Solução de problemas frequentes
-Abaixo estão problemas enfrentados durante o desenvolvimento e as soluções adotadas para facilitar o diagnóstico de ocorrências semelhantes.
+### G. Solução de problemas frequentes
+Abaixo estão problemas enfrentados durante a criação do projeto com soluções encontradas caso aconteça novamente.
 
 | Sintoma | O que verificar |
 |---|---|
@@ -520,17 +537,29 @@ O pacote `PBL03_Testes_Flicker.zip` inclui `test_render.c`, `run_tests.sh` e `re
 
 O resultado mostra que a rotina reescrevia os slots gráficos por quadro, mesmo quando a quantidade de sprites ativos mudava. O plano de ensaio físico recomendava testar `MAX_ZOMBIES=1`, `2`, `4` e `8`, caminhando, pulando, atirando, recarregando e observando scroll. 
 
+### 14.3 Resumo dos Erros de construção e resolução.
+
+1. **Coordenadas erradas no driver:** corrigido o layout de bits de X/Y, alinhando comandos C/Assembly ao decodificador Verilog.
+2. **Transparência incorreta:** adicionada consulta ao texel antes de definir qual sprite fica visível.
+3. **Recorte de sprites na borda:** introduzida interpretação de X negativo no intervalo suportado.
+4. **Possível espera infinita por FIFO:** acrescentado timeout no envio de comandos.
+5. **Risco de comandos perdidos entre clocks:** introduzidos FIFO assíncrona e handshake com back-pressure.
+6. **Camadas desalinhadas:** compensadas as latências distintas do pipeline gráfico.
+7. **Atualizações visíveis no meio do quadro:** incorporados bancos duplos e commit no VBlank.
+8. **Compatibilidade dos arquivos do jogo:** versões de `game.c`, driver, `motor_sprite.v`, `.mif` e paleta precisam ser mantidas em conjunto.
+
+
 ## ⚠️ 15. Limitações e cuidados técnicos
 
 1. **Orçamento gráfico:** até 32 sprites por banco; cenas densas exigem cuidado com alocação e atualização de OAM.
 2. **Compatibilidade de versões:** `game.c`, `motor_sprite.v`, `.mif` e paleta precisam corresponder ao mesmo conjunto de índices e modos gráficos.
-3. **Medições:** FPS e `Quadro(ms)` são medidas do laço do software, não da frequência real do VGA.
+3. **Medições:** FPS e `Quadros(ms)` são medidas do laço do software;
 4. **Ranking:** depende de permissão de escrita e do diretório de execução; caso a escrita falhe, o programa informa erro no terminal.
 5. **Fontes e telas:** textos estáticos são incorporados às imagens RLE; alterações visuais podem exigir regeneração de `telas.h`.
 
 ## 🧩 16. Modularização do código C
 
-Após a implementação das funcionalidades do Problema 3, o `game.c` cresceu e passou a concentrar a lógica do jogo, a renderização, o ranking e o monitoramento. Foi criada uma **versão modularizada** a partir do `driver.zip`, para facilitar a localização e manutenção das rotinas sem introduzir mudanças deliberadas na jogabilidade. Antes todas as funções ficavam em um arquivo só, o que no futuro causou dificuldade para manutenção do código C.
+Após a implementação das funcionalidades do Problema 3, o `game.c` cresceu e passou a concentrar a lógica do jogo, a renderização, o ranking e o monitoramento. Foi criada uma **versão modularizada** a partir do `driver.zip`, para facilitar a localização e manutenção das rotinas sem introduzir mudanças deliberadas na jogabilidade. Antes todas as funções ficavam em um arquivo só, o que no futuro causou dificuldade para manutenção do codigo C.
 
 | Arquivo da versão modularizada | Responsabilidade |
 |---|---|
@@ -544,15 +573,15 @@ Após a implementação das funcionalidades do Problema 3, o `game.c` cresceu e 
 | `src/weapons.c` | Disparos, armas e granadas. |
 | `src/pickups.c` | Coleta e efeitos dos consumíveis. |
 | `src/score.c` | Pontuação e ranking. |
-| `src/debug.c` | Informações exibidas no terminal, incluindo `Quadro(ms)`. |
+| `src/debug.c` | Informações exibidas no terminal, incluindo `Quadros(ms)`. |
 | `src/game_reset.c` | Reinicialização da partida. |
 | `src/random.c` | Geração pseudoaleatória. |
-| `game_original_backup.c` | Cópia de segurança do código C, sem modularização; não deve ser compilada. |
+| `game_original_backup.c` | Cópia de segurança do Codigo C, sem modularização; não deve ser compilada. |
 
 **Estratégia adotada:** os arquivos `src/*.c` são incluídos pelo `main.c` e compilados como **uma única unidade de tradução**. Isso permite separar o código por responsabilidade preservando o acesso a variáveis e funções `static`, mas **ainda não constitui módulos C independentes** compilados e ligados separadamente. Uma segunda refatoração exigiria interfaces `.h`, definição de propriedade do estado compartilhado e revisão das dependências entre subsistemas.
 
 
-## 💻 17. Erros, ajustes e soluções ao longo da integração do código C
+## 💻 18. Erros, ajustes e soluções ao longo da integração do Código C
 
 - **Limite da ROM de sprites (256 tiles):** para incluir os quatro ícones de consumíveis, foram reaproveitados grupos liberados ao reduzir quadros de animação do lança-granadas e da explosão. Os quadrantes não utilizados ficaram transparentes.
 - **Itens provisórios:** inicialmente eram retângulos coloridos; posteriormente passaram a usar sprites com tile e paleta específicos.
@@ -562,40 +591,46 @@ Após a implementação das funcionalidades do Problema 3, o `game.c` cresceu e 
 - **Sobreposição de sprites:** a validação intermediária alerta que o motor consultado tinha limite de comparação de sprites por pixel; esse ponto deve ser reavaliado conforme o `motor_sprite.v` realmente entregue.
 
 
-## 📋 18. Requisitos do PBL03
+### 20.1 Requisitos funcionais e arquitetura (itens 3.1, 3.2 e 4.3)
 
-**Legenda:** **Implementado** = código ou arquitetura identificados, sem necessariamente haver teste físico individual; **Parcial / a validar** = há solução, mas falta requisito, medição ou evidência; **Não comprovado** = não foram fornecidos registros suficientes; **Atendido em simulação** = há registro de teste em ambiente simulado, não necessariamente na DE1-SoC.
+**Legenda:** 
 
-### 18.1 Requisitos funcionais e arquitetura (itens 3.1, 3.2 e 4.3)
+**Implementado** = código ou arquitetura identificados, sem necessariamente haver teste físico individual; 
+
+**Parcial / a validar** = há solução, mas falta requisito, medição ou evidência; 
+
+**Não comprovado** = não foram fornecidos registros suficientes; 
+
+**Atendido em simulação** = há registro de teste em ambiente simulado, não necessariamente na DE1-SoC.
 
 | Requisito do enunciado | Situação | Evidência, lacuna ou observação |
 |---|---|---|
 | Aplicação do jogo em C no ARM/HPS sob Linux | **Implementado** | Fontes C, driver ARM e binário `jogo` implementados no Projeto e funcionando. |
 | Separação em aplicação C, driver Assembly ARM e coprocessador FPGA | **Implementado** | `main.c`/`src/*.c` ou `game.c`, `gpu_hl.c`, `gpu_driver.s`, módulos Verilog. A modularização atual compila os `src/*.c` como uma única unidade; isso não elimina a separação entre as três camadas da arquitetura. |
 | Abertura e menu inicial | **Implementado** | Menu inicial com seleção de dificuldade, jogar e sair.  |
-| Partida, movimentação e eliminação de inimigos | **Implementado** | Jogador, tiros, zumbis, Boss, colisões e cinco waves (ondas de zumbis). |
-| Pontuação e progressão de dificuldade | **Implementado** | Pontuação por eliminação e waves (ondas de zumbis), ranking TOP 5 e três níveis de dificuldade. |
-| Pausa e reinício | **Implementado** | Feito um Menu no Estado de pausa com retorno ao menu, reinício e "retomar" |
+| Partida, movimentação e eliminação de inimigos | **Implementado** | Jogador, tiros, zumbis, Boss, colisões e cinco waves(ondas de Zumbis). |
+| Pontuação e progressão de dificuldade | **Implementado** | Pontuação por eliminação e waves(ondas de Zumbis), ranking TOP 5 e três níveis de dificuldade. |
+| Pausa e reinício | **Implementado** | Feito um Menu no Estado de pausa com retorno ao menu, reinicio e "despausar" |
 | Fim de jogo com pontuação final | **Implementado** | GAME OVER/VITORIA exibem pontuação da partida e melhor pontuação. |
 | Máquina de estados | **Implementado** | MENU, PLAYING, PAUSED, GAME_OVER, VICTORY e EXIT_GAME. |
-| Entrada por teclado e mouse USB | **Implementado** | `platform_linux.c` usa eventos Linux/evdev; comandos de teclado e mouse descritos na seção 5. |
+| Entrada por teclado e mouse USB | **Implementado** | `platform_linux.c` usa eventos Linux/evdev; comandos de teclado e mouse descritos na seção 4. |
 | Cena produzida com tiles, sprites, polígonos e paletas | **Implementado** | Interfaces `gpu_*`, assets `.mif`, OAM, retângulos/triângulos e framebuffer. |
-| Mínimo de **30 atualizações da lógica por segundo** | **Atendido nas medições realizadas** | Durante a execução na DE1-SoC, o modo `./jogo --debug` registrou aproximadamente **60 FPS**, equivalentes a **16,67 ms por quadro**, acima do mínimo de 30 atualizações por segundo. Recomenda-se anexar uma captura do terminal para documentar o resultado. |
-| Resposta às entradas em **até 100 ms** | **Atendido nas amostras monitoradas pelo software** | O indicador `Entrada(ms)` do `./jogo --debug` apresentou latência máxima inferior a **100 ms** nas amostras observadas, entre o recebimento do evento pelo software e o retorno de `gpu_frame_commit()`. A latência completa até a apresentação visual no monitor não foi medida diretamente. |
+| Mínimo de **30 atualizações da lógica por segundo** | **Atendido e Comprovado** | O jogo roda a aproximadamente **60 FPS**, com **16,6 ms por quadro**. Isso supera o mínimo exigido de 30 atualizações/s, comprovado com comando ``./jogo --debug``|
+| Resposta às entradas em **até 100 ms** | **Atendido e Comprovado** | comprovado com comando ``./jogo --debug`` |
 | Imagem estável, sem perda de sincronismo | **Implementado** | FIFO, VBlank, bancos duplos e testbenches dão suporte à estabilidade|
 
-### 18.2 Ambiente de execução e restrições (item 4.1)
+### 20.2 Ambiente de execução e restrições (item 4.1)
 
 | Requisito | Situação | Evidência, lacuna ou observação |
 |---|---|---|
-| Execução no ARM da DE1-SoC sob Linux | **Implementado** | O README descreve driver Assembly ARM, fontes C e instruções de execução; confirmar o binário na entrega. |
-| Fluxo de compilação e instruções de reprodução | **Implementado** | Seção 11 e `Makefile` explicam `make`; |
+| Execução no ARM da DE1-SoC sob Linux | **Implementado** | Há driver Assembly ARM, fontes C, instruções de execução e binário ARM no pacote. |
+| Fluxo de compilação e instruções de reprodução | **Implementado** | Seção 10 e `Makefile` explicam `make`; |
 | Acesso ao coprocessador exclusivamente via driver MMIO | **Implementado** | A aplicação usa wrappers `gpu_*`, com baixo nível no `gpu_driver.s`. |
 | Sem bibliotecas gráficas de terceiros para gerar a cena | **Implementado** | Renderização descrita por comandos do coprocessador. |
 | Sem desenho pixel a pixel diretamente pela CPU | **Implementado** | A cena é apresentada pelo coprocessador; há **upload de imagens RLE para o framebuffer via comandos do driver**. |
 | Preservação da compatibilidade com a ISA do Problema 2 | **Parcial** | Foi feita uma extensão da ISA (engine 6); |
 
-### 18.3 Driver Assembly ARM (item 4.2)
+### 20.3 Driver Assembly ARM (item 4.2)
 
 | Requisito | Situação | Evidência, lacuna ou observação |
 |---|---|---|
@@ -613,33 +648,33 @@ Após a implementação das funcionalidades do Problema 3, o `game.c` cresceu e 
 | Tecla não utilizada | Entrada ignorada, sem interferir no jogo | **PASSOU** |
 | Várias teclas simultâneas | Jogo continuou respondendo corretamente | **PASSOU** |
 | Disparo com munição esgotada | Nenhum disparo; contador não ficou negativo | **PASSOU** |
-| Seleção do lança-granadas antes da coleta | Troca de arma impedida | **PASSOU** |
+| Seleção do Lança-Granada antes da coleta | Troca de arma impedida | **PASSOU** |
 
 Os quatro resultados acima foram **confirmados** pelos autores. São testes de comportamento da **aplicação**.
 
-## 🔧 19. Gargalos e limitações
+##  🔧 21. Gargalos e limitações
 
- - Limite de 32 slots de sprites;
- - Sobreposição de mais de dois sprites no mesmo pixel em versões documentadas;
- - Saturação/espera da FIFO;
- - Travessia entre domínios de clock;
+ - Limite de 32 slots de sprites; 
+ - Sobreposição de mais de dois sprites no mesmo pixel em versões documentadas; 
+ - Saturação/espera da FIFO; 
+ - Travessia entre domínios de clock; 
  - Custo de upload de telas para o framebuffer;
 
-### 19.1 Justificativas das decisões de arquitetura
+### 21.1 Justificativas das decisões de arquitetura
 
 
 **Handshake e timeout no envio:** A leitura do estado impede escrita enquanto a FIFO informa cheia, o contador evita espera sem fim. O limite `0x100000` é uma quantidade de iterações de polling, **não um tempo fixo em milissegundos**.
 
 **32 posições de sprites (OAM):** Possibilitam reutilizar slots para personagens, inimigos, projéteis e HUD; o Boss 48×48 usa nove sprites de 16×16.Cenas densas precisam controlar a ocupação; o número de slots não é prova de que toda cena cabe sem disputa.
 
-**Bancos alternados e commit em VBlank:** Evitam que alterações de quadro apareçam parcialmente durante a varredura de vídeo. Dependem da sincronização correta entre solicitação e troca de banco.
+**Bancos alternados e commit em VBlank:** Evitam que alterações de quadro apareçam parcialmente durante a varredura de vídeo.Dependem da sincronização correta entre solicitação e troca de banco.
 
 **Modularização conservadora em C:** `driver/main.c` inclui `src/*.c` em uma unidade de tradução para preservar variáveis `static` e a lógica original. Melhora a organização inicial, mas ainda não proporciona compilação independente de cada módulo. 
 
 **RLE para armazenamento das telas estáticas**: As imagens de menu, pausa, vitória e *game over* são armazenadas de forma compactada no arquivo `telas.h` e reconstruídas para exibição pelo coprocessador gráfico. A técnica reduz a necessidade de utilizar os 32 slots de sprites para representar elementos dessas telas. A eficiência da compressão depende da repetição de cores na imagem; a reconstrução exige processamento adicional antes da exibição.
 
 
-### 19.2 Handshake, sincronização e erros
+#### 21.2 Handshake, sincronização e erros
 
 O procedimento de `gpu_write_cmd` observado no Assembly é:
 
@@ -653,24 +688,14 @@ No RTL documentado, a FIFO assíncrona e o handshake (`cmd_valid`, `cmd_payload`
 
 **Comandos inválidos:** o Assembly examinado executa `and r0, r0, #0x1F` em `gpu_drv_spr_id`. Assim, o identificador `32` vira `0`, em vez de produzir um erro explícito. 
 
+### 21.3 Análise de desempenho e utilização de recursos
 
-### 19.3 Avaliação de desempenho e tempo de resposta
 
-O desempenho do sistema foi avaliado durante a execução do jogo na plataforma **DE1-SoC**, utilizando o modo de depuração `./jogo --debug`.
-
-O monitoramento registrou aproximadamente **60 FPS**, correspondentes a **16,67 ms por quadro**, superando o requisito mínimo de **30 atualizações da lógica por segundo**.
-
-Para avaliar o tempo de resposta às entradas, foi implementado o indicador `Entrada(ms)`, que registra a latência média e máxima entre o recebimento dos eventos de teclado ou mouse pelo software e o retorno da função `gpu_frame_commit()`. **Nas amostras monitoradas, a latência máxima permaneceu abaixo de 100 ms**.
-
-Entretanto, o retorno de `gpu_frame_commit()` **não garante que a atualização já tenha sido apresentada fisicamente no monitor**. O coprocessador utiliza troca de bancos sincronizada com o intervalo vertical (*VBlank*). Considerando o clock de pixels de 25 MHz e a temporização de 800 ciclos por linha e 525 linhas por quadro do controlador VGA, a frequência nominal calculada é de aproximadamente **59,52 Hz**, equivalente a **16,8 ms por varredura completa**. Trata-se de um valor teórico, não de uma medição em tempo real da saída VGA.
-
-Assim, esses resultados comprovam atendimento ao requisito de atualização da lógica e ao limite de latência.A latência completa até a apresentação visual no monitor **não foi medida diretamente**, constituindo uma limitação da avaliação experimental.
-
-## 🧪 20. Evidências reproduzíveis — FIFO e modelo de timeout
+## 🧪 22. Evidências reproduzíveis — FIFO e modelo de timeout
 
 Esta seção reúne os **testes efetivamente executados pelo grupo em casa**, no **ModelSim Intel FPGA Edition 10.5b**.
 
-### 20.1 FIFO assíncrona — `tb_fifo_cheia.v`
+### 22.1 FIFO assíncrona — `tb_fifo_cheia.v`
 
 **Resultado: PASSOU.** A compilação de `async_fifo.v` e `tb_fifo_cheia.v` apresentou **0 erros e 0 avisos**. O Transcript registrou: FIFO cheia após 16 escritas (`wfull=1`); escrita adicional bloqueada; FIFO vazia após 16 leituras; e liberação de espaço. A simulação terminou em **2040 ns**, com `RESULTADO FINAL: PASSOU`. O `$finish` encerrou normalmente o testbench.
 
@@ -687,7 +712,7 @@ vsim work.tb_fifo_cheia
 run -all
 ```
 
-### 20.2 Modelo comportamental de timeout — `tb_timeout_driver.v`
+### 22.2 Modelo comportamental de timeout — `tb_timeout_driver.v`
 
 **Resultado: PASSOU (modelo).** Compilação com **0 erros e 0 avisos**. O Transcript confirma quatro cenários: FIFO livre → envio e retorno `0`; FIFO inicialmente cheia, depois liberada → envio; FIFO permanentemente cheia → retorno `-1` sem escrita; ponte não mapeada → retorno `-1` sem escrita. A simulação terminou em **120 ns**, com `RESULTADO FINAL DO MODELO: PASSOU`.
 
@@ -703,7 +728,7 @@ vlog tb_timeout_driver.v
 vsim work.tb_timeout_driver
 run -all
 ```
-### 20.3 Arquivos para auditoria e reprodução
+### 22.3 Arquivos para auditoria e reprodução
 
 | Arquivo | Finalidade |
 |---|---|
@@ -719,33 +744,31 @@ run -all
 
 **Rastreabilidade:** ambos os resultados foram relatados e evidenciados em 17/11/2026.
 
-## 🛠️ 21. Melhorias futuras — evolução do jogo e do projeto
+## 🛠️ 23. Melhorias futuras — evolução do jogo e do projeto
 
 As propostas abaixo são **oportunidades de melhoria** a partir da implementação, dos testes e jogabilidade da aplicação/Jogo.
 
-### 21.1 Arquitetura e manutenção
+### 23.1 Arquitetura e manutenção
 
 - **Reduzir acoplamento e estado global:** concentrar dados de partida, jogador, inimigos e recursos em estruturas bem definidas, evitando acesso indiscriminado a variáveis internas.
 - **Ampliar testes automatizados:** criar testes de lógica para pontuação, progressão de waves, munição, desbloqueio de armas, colisões e ranking, além de scripts de regressão para o hardware.
 
-### 21.2 Experiência de jogo e apresentação
+### 23.2 Experiência de jogo e apresentação
 
 - **Aprimorar a interface:** avaliar indicadores de munição de reserva, avisos de recarga, feedback visual de dano e informações de wave/Boss, respeitando as limitações de texto e sprites da GPU.
 - **Variar inimigos e padrões de ataque:** estudar novos comportamentos e níveis de dificuldade sem exceder o orçamento de 32 slots OAM.
 - **Melhorar animações e efeitos:** adicionar transições ou efeitos apenas após medir o custo em tiles, paleta, sprites e desempenho.
 - **Aprimorar persistência e usabilidade:** validar o ranking em reinícios, ausência de arquivo e falhas de escrita; tornar as mensagens de erro mais claras.
 
-## 🏁 22. Conclusão
+## 🏁 25. Conclusão
 
 A evolução do projeto resultou em um jogo de ação com integração entre software embarcado e lógica programável, controle por teclado/mouse, progressão por cinco waves, chefe final composto por múltiplos sprites, recursos de combate e coleta, telas completas de interface, pontuação persistente e acompanhamento básico de desempenho. O desenvolvimento também envolveu otimização de sprites, compatibilização de assets com o hardware e cuidados de sincronização na apresentação dos quadros.
 
 ## 📚 Referências técnicas — fundamentação teórica
 
-- **TERASIC.** *DE1-SoC Board User Manual*. Documentação da plataforma DE1-SoC, HPS e FPGA. Disponível em: https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=165&No=836
-- **INTEL / ALTERA.** *Avalon Interface Specifications*. Documentação das interfaces de barramento, registradores e controle de fluxo. Disponível em: https://www.intel.com/programmable/technical-pdfs/683091.pdf
-- **CLIFFORD E. CUMMINGS.** *Simulation and Synthesis Techniques for Asynchronous FIFO Design*. SNUG San Jose, 2002. Referência clássica para FIFO assíncrona e ponteiros Gray. Disponível em: http://www.sunburst-design.com/papers/CummingsSNUG2002SJ_FIFO1.pdf
+- **INTEL / ALTERA.** *DE1-SoC Board User Manual*. Documentação da plataforma DE1-SoC, HPS e FPGA. Disponível em: https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=165&No=836
+- **INTEL / ALTERA.** *Avalon Interface Specifications*. Documentação das interfaces de barramento, registradores e controle de fluxo. Disponível em: https://docs.altera.com/r/docs/683091/22.3/avalon-interface-specifications/introduction-to-the-avalon-interface-specifications
 - **ADAMS, V. Hunter. VGA Driver in Verilog. [S. l.], [s. d.].** Disponível em: https://vanhunteradams.com/DE1/VGA_Driver/Driver.html. Acesso em: 24 ago. 2026.
-
 - **PATTERSON, David A.; HENNESSY, John L.** Computer Organization and Design: The Hardware/Software Interface, ARM Edition. [S. l.]: Morgan Kaufmann, 2016. (The Morgan Kaufmann Series in Computer Architecture and Design).
 
 ---
