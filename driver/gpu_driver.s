@@ -371,3 +371,5 @@ dev_mem_path: .asciz "/dev/mem"
 .balign 4
 mem_fd:       .word -1
 gpu_base_ptr: .word 0
+
+.section .note.GNU-stack,"",%progbits
