@@ -329,9 +329,9 @@ pal_end:
  *   gpu_drv_frame_commit(): o jogo terminou o quadro; o hardware troca o banco no VBlank
  * ========================================================================= */
 gpu_drv_tile_write:
-    ubfx r1, r1, #0, #11         /* addr: 11 bits em value[18:8] */
-    and  r0, r0, #0xFF           /* tile: 8 bits em value[7:0]  */
-    orr  r0, r0, r1, lsl #8
+    ubfx r0, r0, #0, #11         /* addr */
+    and  r1, r1, #0xFF           /* tile */
+    orr  r0, r1, r0, lsl #8
     orr  r0, r0, #(0x6 << 27)    /* engine 6, reg 0 */
     b    gpu_write_cmd
 
@@ -361,6 +361,134 @@ gpu_drv_fb_pair:
     orr  r0, r0, #(0x8 << 27)
     orr  r0, r0, #(0x1 << 23)
     b    gpu_write_cmd
+
+
+/* API publica: sequenciamento e RLE inteiramente no driver. */
+
+.global gpu_bg_scroll
+.type gpu_bg_scroll, %function
+gpu_bg_scroll:
+    b gpu_drv_bg_scroll
+
+.global gpu_tile
+.type gpu_tile, %function
+gpu_tile:
+    b gpu_drv_tile_write
+
+.global gpu_frame_commit
+.type gpu_frame_commit, %function
+gpu_frame_commit:
+    b gpu_drv_frame_commit
+
+.global gpu_vram
+.type gpu_vram, %function
+gpu_vram:
+    cmp r0, #0
+    movne r0, #1
+    b gpu_drv_vram_enable
+
+.global gpu_sprite
+.type gpu_sprite, %function
+gpu_sprite:
+    push {r4-r8, lr}
+    mov r4, r1
+    mov r5, r2
+    mov r6, r3
+    bl gpu_drv_spr_id
+    mov r0, r4
+    mov r1, r5
+    bl gpu_drv_spr_pos
+    mov r0, r6
+    bl gpu_drv_spr_tile
+    ldr r0, [sp, #24]
+    ldr r1, [sp, #28]
+    ldr r2, [sp, #32]
+    cmp r0, #0
+    movne r0, #1
+    cmp r1, #0
+    movne r1, #1
+    cmp r2, #0
+    movne r2, #1
+    bl gpu_drv_spr_flags
+    pop {r4-r8, pc}
+
+.global gpu_rect
+.type gpu_rect, %function
+gpu_rect:
+    push {r4-r8, lr}
+    mov r4, r1
+    mov r5, r2
+    mov r6, r3
+    bl gpu_drv_rect_id
+    mov r0, r4
+    mov r1, r5
+    bl gpu_drv_rect_p0
+    mov r0, r6
+    ldr r1, [sp, #24]
+    bl gpu_drv_rect_p1
+    ldr r0, [sp, #28]
+    ldr r1, [sp, #32]
+    cmp r1, #0
+    movne r1, #1
+    bl gpu_drv_rect_style
+    pop {r4-r8, pc}
+
+.global gpu_tri
+.type gpu_tri, %function
+gpu_tri:
+    push {r4-r8, lr}
+    mov r4, r1
+    mov r5, r2
+    mov r6, r3
+    bl gpu_drv_tri_id
+    mov r0, r4
+    mov r1, r5
+    bl gpu_drv_tri_v0
+    mov r0, r6
+    ldr r1, [sp, #24]
+    bl gpu_drv_tri_v1
+    ldr r0, [sp, #28]
+    ldr r1, [sp, #32]
+    bl gpu_drv_tri_v2
+    ldr r0, [sp, #36]
+    ldr r1, [sp, #40]
+    cmp r1, #0
+    movne r1, #1
+    bl gpu_drv_tri_style
+    pop {r4-r8, pc}
+
+.global gpu_fb_upload
+.type gpu_fb_upload, %function
+gpu_fb_upload:
+    push {r4-r10, lr}
+    mov r4, r0              /* cursor RLE */
+    mov r5, r1              /* bytes restantes */
+    mov r6, #0              /* pixel pendente? */
+    mov r0, #0
+    bl gpu_drv_fb_set
+.Lrle_next:
+    cmp r5, #2
+    blo .Lrle_done
+    ldrb r7, [r4], #1       /* quantidade */
+    ldrb r8, [r4], #1       /* cor */
+    sub r5, r5, #2
+.Lrle_pixel:
+    cmp r7, #0
+    beq .Lrle_next
+    sub r7, r7, #1
+    cmp r6, #0
+    bne .Lrle_pair
+    mov r9, r8
+    mov r6, #1
+    b .Lrle_pixel
+.Lrle_pair:
+    mov r0, r9
+    mov r1, r8
+    bl gpu_drv_fb_pair
+    mov r6, #0
+    b .Lrle_pixel
+.Lrle_done:
+    pop {r4-r10, pc}
 
 /* =========================================================================
  * VARIAVEIS GLOBAIS ALINHADAS
