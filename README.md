@@ -152,7 +152,7 @@ O jogo possui os estados `MENU`, `PLAYING`, `PAUSED`, `GAME_OVER`, `VITORIA` e `
 - **PLAYING:** movimentação, tiro, coleta de itens e enfrentamento de inimigos.
 - **PAUSED:** interrompe a simulação e oferece continuar, reiniciar ou retornar ao menu.
 - **GAME_OVER:** exibido após derrota, com pontuação da partida, melhor pontuação e botões para tentar novamente ou voltar ao menu.
-- **VICORIA:** exibido após concluir a quinta wave e derrotar o chefe, com o mesmo comparativo e opções de nova partida/menu.
+- **VITÓRIA:** exibido após concluir a quinta wave e derrotar o chefe, com o mesmo comparativo e opções de nova partida/menu.
 
 A câmera acompanha o avanço do personagem e o cenário utiliza scroll horizontal. Na wave do chefe, o cenário não dá scroll, para dar sensação de restrição a saída do jogador enquanto a batalha estiver ativa.
 
@@ -162,7 +162,7 @@ A câmera acompanha o avanço do personagem e o cenário utiliza scroll horizont
 |---|---|
 | `A` / `D` ou setas | Andar para esquerda/direita |
 | `W` ou espaço | Pular |
-| Mouse esquerdo | Atirar na direção do cursor |
+| Mouse | Atirar na direção do cursor |
 | `R` | Recarregar |
 | `1` / `2` | Selecionar rifle / Lança-Granadas(quando desbloqueado) |
 | `P` | Pausar/retomar |
