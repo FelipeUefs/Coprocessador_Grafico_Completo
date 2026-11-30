@@ -126,8 +126,8 @@ Esses conceitos explicam por que o sistema emprega uma interface MMIO, comandos 
 
 ## 🧱 4. Organização do software e do hardware
 
-- **Versão monolítica `game.c`:** referência funcional anterior à refatoração, reunindo estados, física, waves, inimigos, Boss, colisões, armas, consumíveis, desenho, pontuação e estatísticas.
-- **Versão modularizada (`main.c` e `src/*.c`):** primeira reorganização de manutenção descrita na seção 16; ainda não substitui automaticamente a versão monolítica validada.
+- **Versão modularizada (`main.c` e `src/*.c`):** versão principal do jogo, resultado da reorganização de manutenção descrita na seção 16. Distribui em módulos (`src/*.c`) o conteúdo antes reunido em um único arquivo: estados, física, waves, inimigos, Boss, colisões, armas, consumíveis, desenho, pontuação e estatísticas. Novas alterações e correções são feitas nesta versão.
+- **Versão monolítica `game.c`:** backup. É a referência funcional anterior à refatoração, mantida apenas como cópia de segurança e para comparação de comportamento. Não recebe novas alterações.
 - **`telas.h`:** telas estáticas codificadas em RLE, incluindo menu, pausa, vitória e game over. O jogo as envia para o framebuffer quando muda de tela.
 - **`platform_linux.c` / `platform.h`:** abstração da entrada do teclado/mouse e sincronização do laço principal. O projeto-base descreve uso de `evdev` com thread de entrada; confirmar no arquivo final antes de declarar a quantidade exata de threads.
 - **`gpu.h / gpu_hl.c`:** interface de programação em C, responsável por disponibilizar operações gráficas de alto nível e encaminhar seus parâmetros ao driver, sem realizar o empacotamento da ISA.
