@@ -441,23 +441,53 @@ Abaixo estão problemas enfrentados durante a criação do projeto com soluçõe
 
 <a id="testes"></a>
 
-## 🧪 12. Testes e evidências recomendadas para a entrega
+## 🧪 12. Testes e Evidências de Funcionamento (Validação em Hardware)
 
-| Teste | Evidência recomendada |
-|---|---|
-| Inicialização | Foto/vídeo do menu e inicialização sem erro |
-| Controles | Vídeo de movimento, pulo, mira e disparo |
-| Dificuldades | Registro de seleção e diferença no comportamento dos inimigos |
-| Waves | Vídeo/prints da progressão e da quinta wave |
-| Boss | Registro da montagem visual, movimentação, dash, ataque e derrota |
-| Armas e pickups | Coleta, desbloqueio, troca de arma, munição e recuperação de vida |
-| Pausa e telas finais | Menu de pausa, GAME OVER e VITÓRIA com botões funcionais |
-| Pontuação | Valores antes/depois de eliminações e conclusão de wave |
-| Persistência | Conteúdo do `ranking.txt` após partidas distintas |
-| Desempenho | Captura real do terminal com `./jogo --debug` |
-| Integração | Registro do projeto Quartus, arquivos `.mif` e revisão dos fontes efetivamente usados na placa |
+Esta seção reúne os registros visuais que comprovam o funcionamento de cada módulo do sistema após a integração final na placa DE1-SoC.
 
-**Situação das metas:** os recursos acima foram identificados na versão-base do código e nas iterações documentadas. A entrega deve anexar evidências de execução para marcar como *validado em hardware* cada item efetivamente testado. Não há, neste README, afirmação de que todas as combinações de dificuldade, arma, onda e tela foram verificadas fisicamente.
+### ⚙️ Inicialização e Telas do Sistema
+*   **Menu e Inicialização:**
+  
+    <img width="578" height="326" alt="Captura de tela 2026-12-01 155228" src="https://github.com/user-attachments/assets/9a6d766c-2295-4043-91ff-2c420e4f6359" />
+* **Pausa e Telas Finais:** (Menu de pausa, tela de GAME OVER e VITÓRIA com navegação funcional nos botões)
+  <p>
+    <img width="32%" alt="Captura de tela 2026-12-01 160134" src="https://github.com/user-attachments/assets/8f081646-ba54-4d9f-a2a3-1abcbec934fd" />
+    <img width="32%" alt="Captura de tela 2026-12-01 160213" src="https://github.com/user-attachments/assets/d13c46a0-76aa-4ca3-9d7b-2bb8cf9ee88b" />
+    <img width="32%" alt="Captura de tela 2026-12-01 160446" src="https://github.com/user-attachments/assets/ad121938-eb5c-4be8-bf81-657e861bd446" />
+  </p>
+
+
+### 🎮 Controles e Gameplay
+*   **Movimentação Básica:** (Movimento lateral, pulo, mira direcional e disparo da arma)
+  <p>
+    <img width="37%" alt="image" src="https://github.com/user-attachments/assets/75efedc8-9cf6-4c83-9091-65bddb004e7b" />
+    <img width="37%" alt="image" src="https://github.com/user-attachments/assets/41df1cb2-62cb-41a4-a6eb-fbbd44b4d528" />
+    <img width="37%" alt="image" src="https://github.com/user-attachments/assets/64912711-29df-4da9-b620-2f144820505d" />
+  </p>
+
+
+*   **Pickups:** (Sistema de coleta, desbloqueio de novas armas, troca de arma, recarga de munição e recuperação de vida)
+    <p>
+      <img width="37%" alt="image" src="https://github.com/user-attachments/assets/a85a6373-63df-4376-a79c-e30b4c66798c" />
+      <img width="37%" alt="image" src="https://github.com/user-attachments/assets/9cc3f3fc-1a9e-422f-b16d-e296ba56f274" />
+      <img width="197" alt="image" src="https://github.com/user-attachments/assets/8337d4c3-64cd-4794-899f-4b88d1c3f970" />
+    </p>
+
+### 🧟 Progressão 
+*   **Sistema de Waves:** (Progresso das ondas de ataque)
+ <p>
+  <img width="37%" alt="image" src="https://github.com/user-attachments/assets/01767b8b-509c-4324-9d67-b471a2a34d88" />
+  <img width="37%" alt="image" src="https://github.com/user-attachments/assets/cb1d147d-8220-4f05-a993-6e0a00062aa3" />
+  <img width="37%" alt="image" src="https://github.com/user-attachments/assets/576d908c-8e97-4204-afbf-04168fd32794" />
+  <img width="37%" alt="image" src="https://github.com/user-attachments/assets/4786f7ff-9363-4465-882e-3801310e5a93" />
+  <img width="37%" alt="image" src="https://github.com/user-attachments/assets/25f6dbaf-0d6d-4444-97be-8baed5eaaa38" />
+</p>
+*   **Boss Battle:** (Apresentação visual do chefe, movimentação/dash e ataque padrão)
+    <p>
+      <img width="37%" alt="image" src="https://github.com/user-attachments/assets/8c5b8459-2795-4ab3-8db0-018f11173173" />
+      <img width="37%" alt="image" src="https://github.com/user-attachments/assets/eaca652c-113b-4617-bd64-645fe183d010" />
+      <img width="37%" alt="image" src="https://github.com/user-attachments/assets/d78bed8a-ba8d-4684-9321-613e635132c6" />
+    </p>
 
 ## 🐛 13. Histórico de falhas, diagnóstico e correções do driver e do RTL
 
